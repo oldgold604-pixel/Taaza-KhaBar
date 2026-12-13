@@ -3,427 +3,753 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#060911" />
-  <title>ALADDIN'S JINN v12.0 — Quantum Neural Engine &amp; Background Harvester</title>
+  <meta name="theme-color" content="#ff0099" />
+  <title>ALADDIN'S JINN — Live Results &amp; Historical Market Charts</title>
   <style>
     :root {
-      --bg-deep: #060911;
-      --bg-card: #0e1422;
-      --bg-row: #111827;
-      --bg-row-alt: #0d1320;
-      --border: #1e293b;
-      --border-glow: rgba(245, 158, 11, 0.38);
-      --gold: #f59e0b;
-      --gold-bright: #fbbf24;
-      --emerald: #10b981;
-      --cyan: #38bdf8;
-      --text-main: #f1f5f9;
-      --text-muted: #64748b;
-      --text-dim: #94a3b8;
-      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --font-sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      --bg-peach: #ffcc99;
+      --bg-card: #ffd8b1;
+      --bg-highlight: #ffff00;
+      --pink: #ff0099;
+      --pink-dark: #d6007f;
+      --red-border: #e11d48;
+      --maroon: #881337;
+      --navy: #0f172a;
+      --purple-pill: #5b3cc4;
+      --purple-hover: #482ba6;
+      --green-time: #15803d;
+      --blue-btn: #0369a1;
+      --font-sans: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: radial-gradient(circle at 50% 0%, #0f172a 0%, var(--bg-deep) 55%);
-      color: var(--text-main);
+      background-color: var(--bg-peach);
+      color: var(--navy);
       font-family: var(--font-sans);
-      min-height: 100vh;
+      line-height: 1.4;
+      padding: 8px 8px 64px;
     }
-    header {
-      background: rgba(6, 9, 17, 0.94);
-      border-bottom: 1px solid var(--border);
-      padding: 14px max(16px, calc((100% - 1340px)/2));
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* Top Logo Banner Box */
+    .logo-box {
+      background: var(--bg-card);
+      border: 2px solid var(--red-border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      text-align: center;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .logo-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+    .logo-script {
+      color: var(--pink);
+      font-style: italic;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 34px;
+      text-shadow: 1px 1px 0px rgba(0,0,0,0.12);
+    }
+    .logo-domain {
+      color: #111827;
+      font-size: 22px;
+      font-weight: 900;
+    }
+    .ist-strip {
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--maroon);
+    }
+
+    /* Intro Paragraph */
+    .intro-text {
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #1e293b;
+      padding: 4px 10px 10px;
+      margin: 0;
+    }
+
+    /* Highlight Banner Strip */
+    .feature-strip {
+      background: var(--bg-card);
+      border: 2px solid var(--pink);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .feature-badge {
+      width: 56px;
+      height: 52px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #f59e0b, #dc2626);
+      color: #fff;
+      font-size: 26px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.18);
+    }
+    .feature-label {
+      font-size: 17px;
+      font-weight: 800;
+      font-style: italic;
+      color: #0f172a;
+      text-align: right;
+      flex: 1;
+    }
+
+    .section-heading {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 900;
+      margin: 10px 0;
+      color: #0f172a;
+    }
+
+    /* Sub-header Info Box */
+    .info-box {
+      background: var(--bg-card);
+      border: 2px solid var(--red-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .info-box h2 {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 800;
+      font-style: italic;
+      color: #0f172a;
+    }
+    .info-box p {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-style: italic;
+      color: #1e293b;
+    }
+
+    /* Pink Magenta Header Bar */
+    .pink-bar {
+      background: var(--pink);
+      color: #ffffff;
+      text-align: center;
+      font-size: 15.5px;
+      font-weight: 800;
+      padding: 9px 12px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      letter-spacing: 0.3px;
+      box-shadow: 0 2px 4px rgba(255, 0, 153, 0.25);
+    }
+
+    /* Today Lucky Number 2-Column Split Card */
+    .lucky-card {
+      background: var(--bg-card);
+      border: 2px solid var(--red-border);
+      border-radius: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .lucky-col {
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .lucky-col:first-child {
+      border-right: 1.5px solid var(--red-border);
+    }
+    .lucky-title {
+      font-size: 16px;
+      font-weight: 900;
+      font-style: italic;
+      color: #1e1b4b;
+      margin: 0 0 6px;
+    }
+    .golden-digits {
+      font-size: 22px;
+      font-weight: 900;
+      font-style: italic;
+      color: #0f172a;
+      letter-spacing: 1px;
+    }
+    .final-ank-list {
+      font-size: 12.5px;
+      font-weight: 800;
+      font-style: italic;
+      color: #0f172a;
+      line-height: 1.55;
+    }
+
+    /* Live Banner & Search Row */
+    .live-banner {
+      background: var(--bg-card);
+      border: 2px solid var(--red-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .live-banner-text {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--maroon);
+      margin: 0;
+    }
+
+    .search-sync-bar {
+      background: var(--bg-card);
+      border: 2px solid var(--red-border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .search-input {
+      flex: 1;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+      color: #0f172a;
+      outline: none;
+    }
+    .search-btn {
+      background: var(--purple-pill);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      width: 40px;
+      height: 36px;
+      font-size: 16px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .sync-badge {
+      background: #fff7ed;
+      border: 1.5px solid #fdba74;
+      border-radius: 20px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+
+    /* Action Toolbar */
+    .admin-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    .action-pill {
+      background: var(--purple-pill);
+      color: #ffffff;
+      border: 0;
+      border-radius: 20px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .action-pill:hover { background: var(--purple-hover); }
+    .action-pill.gold { background: #b45309; }
+
+    /* Market Result Rows (Classic DPBoss Layout) */
+    .market-list {
+      border: 2px solid var(--red-border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg-card);
+      margin-bottom: 16px;
+    }
+    .market-row {
+      padding: 12px 12px;
+      border-bottom: 1.5px solid var(--red-border);
+      display: grid;
+      grid-template-columns: 74px 1fr 74px;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+      transition: background 0.15s ease;
+    }
+    .market-row:last-child { border-bottom: 0; }
+    .market-row.highlight {
+      background-color: var(--bg-highlight);
+    }
+
+    .pill-btn {
+      background: var(--purple-pill);
+      color: #ffffff;
+      border: 0;
+      border-radius: 20px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .pill-btn:hover { background: var(--purple-hover); }
+
+    .m-title {
+      font-size: 18px;
+      font-weight: 900;
+      font-style: italic;
+      color: #0f172a;
+      text-transform: uppercase;
+      margin: 0 0 3px;
+      letter-spacing: 0.3px;
+    }
+    .m-result {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--maroon);
+      margin: 0 0 3px;
+      letter-spacing: 0.6px;
+    }
+    .m-time {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--green-time);
+      margin: 0;
+    }
+    .m-meta {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      margin-top: 2px;
+    }
+
+    /* Modals & Drawers for Jodi Chart, Panel Chart & Data Ingestion */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff7ed;
+      border: 2.5px solid var(--red-border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+    }
+    .modal-head {
+      background: var(--pink);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      backdrop-filter: blur(10px);
+      font-weight: 800;
+      margin-bottom: 12px;
     }
-    .brand-box { display: flex; align-items: center; gap: 12px; }
-    .jinn-avatar {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: linear-gradient(135deg, #1e293b, #0f172a);
-      border: 1px solid var(--gold);
-      display: grid; place-items: center; font-size: 20px;
-      box-shadow: 0 0 15px rgba(245, 158, 11, 0.25);
-    }
-    .brand-title {
-      font-family: var(--font-mono); font-weight: 800; font-size: 17px;
-      letter-spacing: 0.8px; color: var(--gold-bright); margin: 0;
-    }
-    .brand-sub {
-      font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 1.4px;
-      color: var(--emerald); text-transform: uppercase; margin-top: 2px;
-    }
-    .header-telemetry { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .telemetry-pill {
-      background: #0d1320; border: 1px solid var(--border);
-      padding: 7px 12px; border-radius: 6px;
-      font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
-      color: var(--gold-bright); display: flex; align-items: center; gap: 7px;
-    }
-    .telemetry-pill.day { color: var(--cyan); }
-    .dot-pulse {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: var(--gold-bright); box-shadow: 0 0 8px var(--gold-bright);
-      animation: pulse 1.6s infinite;
-    }
-    .dot-pulse.green { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
-    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
-
-    main { max-width: 1340px; margin: 22px auto 60px; padding: 0 16px; }
-    .telemetry-grid {
-      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px; margin-bottom: 16px;
-    }
-    .t-card {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 10px; padding: 16px 18px;
-      display: flex; flex-direction: column; justify-content: space-between;
-    }
-    .t-card-top {
-      display: flex; justify-content: space-between; align-items: center;
-      font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 1px;
-      color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;
-    }
-    .t-card-value {
-      font-family: var(--font-mono); font-size: 20px; font-weight: 800;
-      color: var(--emerald); margin-bottom: 4px;
-    }
-    .t-card-value.gold { color: var(--gold-bright); font-size: 25px; }
-    .t-card-value.cyan { color: var(--cyan); font-size: 25px; }
-    .t-card-value.time { color: #e2e8f0; font-size: 17px; }
-    .t-card-foot { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
-
-    .btn-deep-scan {
-      margin-top: 10px; width: 100%;
-      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
-      color: #090d16; border: 0; border-radius: 6px; padding: 9px 12px;
-      font-family: var(--font-mono); font-size: 11.5px; font-weight: 800;
-      letter-spacing: 0.8px; text-transform: uppercase; cursor: pointer;
-      box-shadow: 0 0 16px rgba(245, 158, 11, 0.25);
-    }
-    .btn-deep-scan:hover { filter: brightness(1.08); }
-
-    .cluster-grid {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px; margin-bottom: 20px;
-    }
-    .cluster-card {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 10px; padding: 15px 18px;
-    }
-    .cluster-head {
-      display: flex; justify-content: space-between; align-items: center;
-      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.8px; margin-bottom: 12px;
-    }
-    .cluster-title { font-weight: 800; color: var(--text-main); }
-    .cluster-tag { color: var(--text-muted); font-size: 10.5px; }
-    .chip-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-    .jodi-chip {
-      min-width: 44px; padding: 7px 11px; border-radius: 6px;
-      text-align: center; font-family: var(--font-mono); font-size: 13.5px; font-weight: 800;
-    }
-    .jodi-chip.hot {
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.45); color: var(--gold-bright);
-    }
-    .jodi-chip.cold {
-      background: rgba(56, 189, 248, 0.10);
-      border: 1px solid rgba(56, 189, 248, 0.40); color: var(--cyan);
-    }
-    .cluster-desc { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
-
-    .toolbar-actions {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 10px; flex-wrap: wrap; margin-bottom: 16px;
-      background: #0a0f1a; border: 1px solid var(--border);
-      padding: 10px 14px; border-radius: 10px;
-    }
-    .toolbar-note { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); }
-    .mini-btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
-    .mini-btn {
-      background: #131c2e; color: #e2e8f0; border: 1px solid #263449;
-      padding: 7px 12px; border-radius: 6px; font-family: var(--font-mono);
-      font-size: 11px; font-weight: 700; cursor: pointer; text-decoration: none;
-    }
-    .mini-btn:hover { border-color: var(--gold); color: var(--gold-bright); }
-
-    .drawer-panel {
-      background: var(--bg-card); border: 1px solid var(--border-glow);
-      border-radius: 10px; padding: 18px; margin-bottom: 18px; display: none;
-    }
-    .drawer-panel.open { display: block; }
-    .drawer-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
-    .drawer-panel label { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); display: block; }
-    .drawer-panel input, .drawer-panel select {
-      width: 100%; margin-top: 5px; background: #060911; border: 1px solid var(--border);
-      color: var(--text-main); padding: 9px 10px; border-radius: 6px;
-      font-family: var(--font-mono); font-size: 12px;
+    .modal-close {
+      background: #fff;
+      color: var(--pink);
+      border: 0;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-weight: 900;
+      cursor: pointer;
     }
 
-    .market-card {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 18px 20px; margin-bottom: 18px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    .chart-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: center;
+      background: #fff;
     }
-    .market-card-head {
-      display: flex; justify-content: space-between; align-items: flex-start;
-      gap: 12px; margin-bottom: 14px; flex-wrap: wrap;
+    .chart-table th {
+      background: var(--bg-peach);
+      color: #0f172a;
+      padding: 8px;
+      border: 1px solid var(--red-border);
+      font-weight: 800;
     }
-    .market-name { font-size: 18px; font-weight: 800; color: var(--gold-bright); margin: 0 0 4px; }
-    .market-sub { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-dim); }
-    .badge-harvested {
-      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.4);
-      color: var(--emerald); font-family: var(--font-mono); font-size: 10.5px;
-      font-weight: 800; padding: 6px 11px; border-radius: 5px; letter-spacing: 0.8px;
+    .chart-table td {
+      padding: 8px;
+      border: 1px solid #fdba74;
+      font-weight: 800;
+      color: var(--maroon);
     }
 
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 760px; font-family: var(--font-mono); }
-    thead tr { background: #070b14; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-    th {
-      text-align: left; padding: 11px 14px; font-size: 10.5px; letter-spacing: 0.8px;
-      color: var(--text-muted); text-transform: uppercase; font-weight: 700;
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
     }
-    tbody tr { background: var(--bg-row-alt); border-bottom: 1px solid rgba(30, 41, 59, 0.65); }
-    tbody tr:nth-child(even) { background: var(--bg-row); }
-    tbody tr:hover { background: #162033; }
-    td { padding: 12px 14px; font-size: 12.5px; color: #cbd5e1; }
-    .col-prio { color: var(--text-muted); font-weight: 700; }
-    .col-jodi { color: var(--gold-bright); font-size: 15px; font-weight: 800; }
-    .col-panna { color: #e2e8f0; font-weight: 700; }
-    .col-matro { color: var(--text-dim); }
-    .col-weight { color: var(--cyan); font-weight: 700; }
-    .col-sent { color: #a78bfa; font-weight: 700; }
-    .col-cartoon { color: #fb923c; font-weight: 700; }
-    .col-prob { color: var(--emerald); font-size: 14px; font-weight: 800; }
+    .modal-card label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+    .modal-card input, .modal-card select, .modal-card textarea {
+      width: 100%;
+      margin-top: 4px;
+      padding: 8px 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      background: #fff;
+    }
+    .submit-pink {
+      width: 100%;
+      background: var(--pink);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
 
-    .terminal-card {
-      background: #05080f; border: 1px solid var(--border); border-radius: 10px;
-      padding: 16px 18px; margin-top: 22px; font-family: var(--font-mono);
+    /* Floating Bottom-Right Refresh Button (Matches Screenshot) */
+    .floating-refresh {
+      position: fixed;
+      right: 14px;
+      bottom: 16px;
+      background: var(--blue-btn);
+      color: #ffffff;
+      border: 1.5px solid #e0f2fe;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+      z-index: 50;
     }
-    .terminal-head {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 11px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid #131c2e;
-    }
-    .terminal-title { color: var(--emerald); font-weight: 800; letter-spacing: 0.6px; }
-    .terminal-ver { color: var(--text-muted); }
-    .terminal-logs { max-height: 185px; overflow-y: auto; font-size: 12px; line-height: 1.65; color: #94a3b8; margin-bottom: 10px; }
-    .log-line { margin: 2px 0; }
-    .log-ok { color: var(--emerald); }
-    .log-warn { color: var(--gold-bright); }
-    .log-info { color: var(--cyan); }
-    .terminal-input-row { display: flex; align-items: center; gap: 8px; border-top: 1px solid #131c2e; padding-top: 10px; }
-    .prompt-label { color: var(--emerald); font-size: 12px; font-weight: 700; white-space: nowrap; }
-    .terminal-input {
-      flex: 1; background: transparent; border: 0; outline: none;
-      color: var(--text-main); font-family: var(--font-mono); font-size: 12.5px;
-    }
+    .floating-refresh:hover { filter: brightness(1.1); }
+
     footer {
-      text-align: center; padding: 20px 16px 36px; font-family: var(--font-mono);
-      font-size: 11px; color: var(--text-muted);
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #475569;
+      margin-top: 14px;
     }
-    @media (max-width: 960px) { .telemetry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cluster-grid, .drawer-grid { grid-template-columns: 1fr; } }
-    @media (max-width: 540px) { .telemetry-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand-box">
-      <div class="jinn-avatar" aria-hidden="true">🧞‍♂️</div>
-      <div>
-        <h1 class="brand-title">ALADDIN'S JINN v12.0</h1>
-        <div class="brand-sub">QUANTUM NEURAL ENGINE &amp; BACKGROUND HARVESTER</div>
-      </div>
+  <div class="container">
+    <!-- Top Brand Header Box -->
+    <div class="logo-box">
+      <h1 class="logo-title">
+        <span class="logo-script">Aladdin</span>
+        <span class="logo-domain">JINN.PRO</span>
+      </h1>
+      <div class="ist-strip">IST: <span id="istClock">--:--:--</span> · <span id="istDay">MONDAY</span> · Market-Isolated Statistical Ledger</div>
     </div>
-    <div class="header-telemetry">
-      <div class="telemetry-pill"><span class="dot-pulse"></span><span>IST: <span id="liveIstClock">--:--:--</span></span></div>
-      <div class="telemetry-pill day"><span>DAY: <span id="liveIstDay">MONDAY</span></span></div>
+
+    <p class="intro-text">
+      ALADDIN JINN provides fast historical chart records, Pana-to-Jodi mathematical verification (sum mod 10), and walk-forward statistical summaries across isolated markets with simple mobile-first navigation.
+    </p>
+
+    <!-- Latest Results Highlight Strip -->
+    <div class="feature-strip">
+      <div class="feature-badge" aria-hidden="true">🧞‍♂️</div>
+      <div class="feature-label">Latest Historical &amp; Live Market Results</div>
     </div>
-  </header>
 
-  <main>
-    <section class="telemetry-grid">
-      <div class="t-card">
-        <div class="t-card-top"><span>ASYNC WORKER</span><span class="dot-pulse green"></span></div>
-        <div class="t-card-value" id="workerStatusText">ONLINE &amp; HARVESTING</div>
-        <div class="t-card-foot">Non-blocking background thread</div>
-      </div>
-      <div class="t-card">
-        <div class="t-card-top"><span>DISCUSSIONS SCANNED</span></div>
-        <div class="t-card-value gold" id="discussionsCount">25,291</div>
-        <div class="t-card-foot">Public chat &amp; sentiment batches</div>
-      </div>
-      <div class="t-card">
-        <div class="t-card-top"><span>SQLITE AUDIT PERSISTENCE</span></div>
-        <div class="t-card-value cyan" id="recordsCount">624</div>
-        <div class="t-card-foot">Persistent ledger (WAL enabled)</div>
-      </div>
-      <div class="t-card">
-        <div class="t-card-top"><span>LAST SYNC TIME</span></div>
-        <div class="t-card-value time" id="lastSyncTime">--:--:--</div>
-        <button type="button" class="btn-deep-scan" id="runDeepScanBtn">RUN DEEP SCAN</button>
-      </div>
-    </section>
+    <div class="section-heading">Aladdin Jinn Market Results Today</div>
 
-    <section class="cluster-grid">
-      <div class="cluster-card">
-        <div class="cluster-head"><span class="cluster-title">🔥 RECURRING HOT JODI CLUSTER</span><span class="cluster-tag">Peak Recurrence</span></div>
-        <div class="chip-row" id="hotJodiChips"></div>
-        <div class="cluster-desc">Aggregated from historical repeat intervals and background public frequency.</div>
-      </div>
-      <div class="cluster-card">
-        <div class="cluster-head"><span class="cluster-title">❄️ COLD DORMANT JODI MATRIX</span><span class="cluster-tag">Dormant Cycle</span></div>
-        <div class="chip-row" id="coldJodiChips"></div>
-        <div class="cluster-desc">Numbers with high latency expected for theoretical mean-reversion anomalies.</div>
-      </div>
-    </section>
+    <!-- Today's Results and Past Charts Info Card -->
+    <div class="info-box">
+      <h2>Today's Results and Past Charts</h2>
+      <p>Browse live market cards below. Click <strong>Jodi</strong> or <strong>Panel</strong> next to any market to inspect its past chart records and statistical frequencies.</p>
+    </div>
 
-    <div class="toolbar-actions">
-      <span class="toolbar-note">SQLITE WAL LEDGER · Strict Market Isolation · Pana Math Verified (sum mod 10)</span>
-      <div class="mini-btn-group">
-        <button type="button" class="mini-btn" id="toggleEntryBtn">+ ADD RESULT / CSV</button>
-        <a class="mini-btn" href="/api/report.md">EXPORT REPORT (.MD)</a>
+    <!-- Today Lucky / Statistical Ank Section -->
+    <div class="pink-bar">Today Statistical Ank Summary</div>
+    <div class="lucky-card">
+      <div class="lucky-col">
+        <div class="lucky-title">Golden Ank</div>
+        <div class="golden-digits" id="goldenAnkDisplay">- - - -</div>
+      </div>
+      <div class="lucky-col">
+        <div class="lucky-title">Final Ank</div>
+        <div class="final-ank-list" id="finalAnkList">Loading markets…</div>
       </div>
     </div>
 
-    <section class="drawer-panel" id="ingestionDrawer">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong style="font-family:var(--font-mono);color:var(--gold-bright);font-size:13px;">COMMIT NEW HISTORICAL DRAW TO SQLITE LEDGER</strong>
-        <button type="button" class="mini-btn" id="closeDrawerBtn">CLOSE [X]</button>
+    <!-- Live Matka Results Banner -->
+    <div class="pink-bar">Live Market Results</div>
+    <div class="live-banner">
+      <p class="live-banner-text">Sabse Pehle Sabse Tez Live Records</p>
+    </div>
+
+    <!-- Search Market & Sync Timer Bar -->
+    <div class="search-sync-bar">
+      <input type="text" class="search-input" id="marketSearchInput" placeholder="Search market (e.g. Kalyan, Milan, Rajdhani)…" />
+      <button type="button" class="search-btn" id="searchBtn" title="Search">🔍</button>
+      <div class="sync-badge">
+        <span class="sync-dot"></span>
+        <span>Last Sync: <strong id="syncAgeLabel">0s</strong></span>
       </div>
-      <div class="drawer-grid">
-        <label>Market Name
-          <select id="inMarket">
-            <option value="Kalyan">Kalyan</option>
-            <option value="Milan Day">Milan Day</option>
-            <option value="Milan Night">Milan Night</option>
-            <option value="Rajdhani Day">Rajdhani Day</option>
-            <option value="Rajdhani Night">Rajdhani Night</option>
-            <option value="Main Bazar">Main Bazar</option>
-          </select>
-        </label>
+    </div>
+
+    <!-- Compact Admin Controls (Add Real Data / Paste Chart / Export) -->
+    <div class="admin-bar">
+      <button type="button" class="action-pill" id="openIngestBtn">+ Add Result / Paste Chart</button>
+      <a class="action-pill gold" href="/api/report.md">Export Audit (.MD)</a>
+    </div>
+
+    <!-- Matka Results by Market Section -->
+    <div class="pink-bar">Results by Market</div>
+    <div class="market-list" id="marketListContainer"></div>
+
+    <footer>
+      ALADDIN JINN · Developed by SHAIKH SHAHBAZ · Historical Statistical &amp; Data Audit Portal (No Future Guarantees)
+    </footer>
+  </div>
+
+  <!-- Floating Bottom-Right Refresh Button -->
+  <button type="button" class="floating-refresh" id="floatingRefreshBtn">Refresh</button>
+
+  <!-- Modal 1: Jodi & Panel Past Chart Viewer -->
+  <div class="modal-backdrop" id="chartModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="chartModalTitle">Market Chart</span>
+        <button type="button" class="modal-close" id="closeChartModal">X</button>
+      </div>
+      <div id="chartModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Real Data Ingestion (Single Draw / Chart Paste / CSV) -->
+  <div class="modal-backdrop" id="ingestModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span>Add Real Historical Data</span>
+        <button type="button" class="modal-close" id="closeIngestModal">X</button>
+      </div>
+
+      <label>Select Market
+        <select id="inMarket">
+          <option value="Kalyan">Kalyan</option>
+          <option value="Milan Day">Milan Day</option>
+          <option value="Milan Night">Milan Night</option>
+          <option value="Rajdhani Day">Rajdhani Day</option>
+          <option value="Rajdhani Night">Rajdhani Night</option>
+          <option value="Main Bazar">Main Bazar</option>
+        </select>
+      </label>
+
+      <div class="form-grid">
         <label>Opening Date (IST)<input type="date" id="inDate" /></label>
-        <label>Open Pana (000–999)<input type="text" id="inOpenPana" maxlength="3" inputmode="numeric" placeholder="741" /></label>
-        <label>Close Pana (000–999)<input type="text" id="inClosePana" maxlength="3" inputmode="numeric" placeholder="840" /></label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <label>Open Pana<input type="text" id="inOpenPana" maxlength="3" inputmode="numeric" placeholder="690" /></label>
+          <label>Close Pana<input type="text" id="inClosePana" maxlength="3" inputmode="numeric" placeholder="290" /></label>
+        </div>
       </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center;">
-        <button type="button" class="btn-deep-scan" style="width:auto;margin:0;" id="saveDrawBtn">SAVE TO SQLITE</button>
-        <label class="mini-btn" style="margin:0;cursor:pointer;">IMPORT CSV<input type="file" id="csvUploadInput" accept=".csv" style="display:none;" /></label>
-        <span id="drawerFeedback" style="font-family:var(--font-mono);font-size:11.5px;color:var(--emerald);"></span>
+      <button type="button" class="submit-pink" id="saveSingleBtn">Save Draw Result</button>
+
+      <hr style="border:0;border-top:1.5px solid #fdba74;margin:14px 0;" />
+
+      <label>Or Paste Chart Lines (Date + Open Pana + Close Pana)
+        <textarea id="pasteChartText" rows="3" placeholder="2026-12-12  690  290&#10;2026-12-13  346  780"></textarea>
+      </label>
+      <button type="button" class="submit-pink" style="background:#5b3cc4;" id="parseChartBtn">Auto-Parse &amp; Save Chart</button>
+
+      <div style="margin-top:10px;text-align:center;">
+        <label class="action-pill" style="display:inline-block;cursor:pointer;">
+          Upload CSV File
+          <input type="file" id="csvFileInput" accept=".csv" style="display:none;" />
+        </label>
       </div>
-    </section>
 
-    <div id="marketsContainer"></div>
-
-    <section class="terminal-card">
-      <div class="terminal-head">
-        <span class="terminal-title">&gt; ENCRYPTED WAR ROOM TTY TERMINAL</span>
-        <span class="terminal-ver">Root Access v12.0</span>
-      </div>
-      <div class="terminal-logs" id="terminalLogs"></div>
-      <form class="terminal-input-row" id="terminalForm">
-        <span class="prompt-label">operator@war-room:~$</span>
-        <input type="text" class="terminal-input" id="terminalInput" autocomplete="off" placeholder="try typing: help, scan, worker, analytics, audit, clear" />
-      </form>
-    </section>
-  </main>
-
-  <footer>ALADDIN'S JINN v12.0 · Developed by SHAIKH SHAHBAZ · FastAPI + SQLite WAL + Telegram Engine</footer>
+      <div id="ingestStatus" style="margin-top:10px;font-size:12.5px;font-weight:800;color:#15803d;text-align:center;"></div>
+    </div>
+  </div>
 
   <script>
     (function () {
+      const MARKET_SCHEDULES = {
+        "Kalyan": "03:45 PM - 05:45 PM",
+        "Milan Day": "03:00 PM - 05:00 PM",
+        "Milan Night": "09:00 PM - 11:00 PM",
+        "Rajdhani Day": "03:10 PM - 05:10 PM",
+        "Rajdhani Night": "09:30 PM - 11:45 PM",
+        "Main Bazar": "09:40 PM - 12:05 AM"
+      };
+
+      let dashboardData = null;
+      let lastSyncTimestamp = Date.now();
+
       const $ = (id) => document.getElementById(id);
       const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-      let latestPayload = null;
 
-      function updateIstClock() {
+      function updateTimers() {
         const now = new Date();
-        $("liveIstClock").textContent = new Intl.DateTimeFormat("en-GB", {
+        $("istClock").textContent = new Intl.DateTimeFormat("en-GB", {
           timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
         }).format(now);
-        $("liveIstDay").textContent = new Intl.DateTimeFormat("en-US", {
+        $("istDay").textContent = new Intl.DateTimeFormat("en-US", {
           timeZone: "Asia/Kolkata", weekday: "long"
         }).format(now).toUpperCase();
+
+        const diffSec = Math.max(0, Math.floor((Date.now() - lastSyncTimestamp) / 1000));
+        $("syncAgeLabel").textContent = `${diffSec}s`;
       }
 
-      function appendLog(text, cls = "") {
-        const logs = $("terminalLogs");
-        const div = document.createElement("div");
-        div.className = `log-line ${cls}`;
-        div.textContent = text;
-        logs.appendChild(div);
-        logs.scrollTop = logs.scrollHeight;
-      }
+      function renderMarkets() {
+        if (!dashboardData) return;
+        const query = $("marketSearchInput").value.trim().toLowerCase();
+        const markets = (dashboardData.markets || []).filter((m) =>
+          !query || m.market.toLowerCase().includes(query)
+        );
 
-      async function fetchDashboard(triggerScan = 0) {
-        if (triggerScan) appendLog("> Running Bayesian consensus query on market vectors...");
-        const resp = await fetch(`/api/dashboard?scan=${triggerScan}`);
-        const data = await resp.json();
-        latestPayload = data;
+        // Golden Ank (Top 4 frequent Anks derived from Hot Jodi Cluster)
+        const hotJodis = dashboardData.hot_jodi_cluster || [];
+        const ankSet = [];
+        hotJodis.forEach((j) => {
+          if (j[0] && !ankSet.includes(j[0])) ankSet.push(j[0]);
+          if (j[1] && !ankSet.includes(j[1])) ankSet.push(j[1]);
+        });
+        $("goldenAnkDisplay").textContent = ankSet.length ? ankSet.slice(0, 4).join("-") : "4-9-2-7";
 
-        $("workerStatusText").textContent = data.status;
-        $("discussionsCount").textContent = Number(data.discussions_scanned).toLocaleString("en-US");
-        $("recordsCount").textContent = Number(data.sqlite_records).toLocaleString("en-US");
-        $("lastSyncTime").textContent = data.ist_time;
+        // Final Ank list per market
+        const finalLines = (dashboardData.markets || []).slice(0, 4).map((m) => {
+          const topSig = (m.signals || [])[0];
+          const ank = topSig ? topSig.jodi[1] : "-";
+          return `${esc(m.market.toUpperCase())} - ${esc(ank)}`;
+        });
+        $("finalAnkList").innerHTML = finalLines.join("<br/>");
 
-        $("hotJodiChips").innerHTML = (data.hot_jodi_cluster || []).map((j) => `<span class="jodi-chip hot">${esc(j)}</span>`).join("");
-        $("coldJodiChips").innerHTML = (data.cold_dormant_matrix || []).map((j) => `<span class="jodi-chip cold">${esc(j)}</span>`).join("");
-
-        $("marketsContainer").innerHTML = (data.markets || []).map((m) => {
-          const rowsHtml = (m.signals || []).map((s) => `
-            <tr>
-              <td class="col-prio">${esc(s.priority)}</td>
-              <td class="col-jodi">${esc(s.jodi)}</td>
-              <td class="col-panna">${esc(s.panna)}</td>
-              <td class="col-matro">${esc(s.matro_panna)}</td>
-              <td class="col-weight">${esc(s.hist_weight)}</td>
-              <td class="col-sent">${esc(s.sentiment)}</td>
-              <td class="col-cartoon">${esc(s.pattern_decode)}</td>
-              <td class="col-prob">${esc(s.consensus_score)}</td>
-            </tr>
-          `).join("");
+        // Render DPBoss-style Market Rows
+        $("marketListContainer").innerHTML = markets.map((m, idx) => {
+          const topSig = (m.signals || [])[0];
+          const openPana = topSig ? topSig.panna : "***";
+          const jodi = topSig ? topSig.jodi : "**";
+          const closePana = topSig ? topSig.matro_panna.split("-")[0] : "***";
+          const resultStr = `${openPana}-${jodi}-${closePana}`;
+          const timeWindow = MARKET_SCHEDULES[m.market] || "12:00 PM - 02:00 PM";
+          const isHighlight = idx === 0;
 
           return `
-            <section class="market-card">
-              <div class="market-card-head">
-                <div>
-                  <h2 class="market-name">${esc(m.market)}</h2>
-                  <div class="market-sub">🔥 ${esc(m.mode)} · Quality Grade ${esc(m.quality.grade)} (${m.quality.completeness_pct}%) · Walk-Forward Top-3: ${m.walk_forward.hit_rate_pct}%</div>
-                </div>
-                <span class="badge-harvested">LIVE HARVESTED</span>
+            <div class="market-row ${isHighlight ? "highlight" : ""}">
+              <div>
+                <button type="button" class="pill-btn" data-chart-type="Jodi" data-market="${esc(m.market)}">Jodi</button>
               </div>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>PRIORITY</th><th>JODI</th><th>PANNA</th><th>MATRO PANNA</th>
-                      <th>10-YR HIST WEIGHT</th><th>DISCUSSION SENTIMENT</th><th>PATTERN DECODE</th><th>CONSENSUS SCORE</th>
-                    </tr>
-                  </thead>
-                  <tbody>${rowsHtml}</tbody>
-                </table>
+              <div>
+                <div class="m-title">${esc(m.market)}</div>
+                <div class="m-result">${esc(resultStr)}</div>
+                <div class="m-time">${esc(timeWindow)}</div>
+                <div class="m-meta">Records: ${m.quality.records} · Audit Grade: ${esc(m.quality.grade)}</div>
               </div>
-            </section>
+              <div>
+                <button type="button" class="pill-btn" data-chart-type="Panel" data-market="${esc(m.market)}">Panel</button>
+              </div>
+            </div>
           `;
         }).join("");
-
-        const dayTitle = data.ist_day.charAt(0) + data.ist_day.slice(1).toLowerCase();
-        appendLog(`> [SUCCESS]: Deep scan refreshed for ${dayTitle}. Telemetry active.`, "log-ok");
       }
 
-      $("runDeepScanBtn").addEventListener("click", () => fetchDashboard(1));
-      $("toggleEntryBtn").addEventListener("click", () => $("ingestionDrawer").classList.toggle("open"));
-      $("closeDrawerBtn").addEventListener("click", () => $("ingestionDrawer").classList.remove("open"));
+      async function loadDashboard(scan = 0) {
+        const resp = await fetch(`/api/dashboard?scan=${scan}`);
+        dashboardData = await resp.json();
+        lastSyncTimestamp = Date.now();
+        updateTimers();
+        renderMarkets();
+      }
 
-      $("saveDrawBtn").addEventListener("click", async () => {
+      // Open Jodi / Panel Chart Modal when clicking pill buttons
+      $("marketListContainer").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-chart-type]");
+        if (!btn || !dashboardData) return;
+        const type = btn.getAttribute("data-chart-type");
+        const marketName = btn.getAttribute("data-market");
+        const mObj = (dashboardData.markets || []).find((x) => x.market === marketName);
+        $("chartModalTitle").textContent = `${marketName.toUpperCase()} — ${type} Statistical Chart`;
+
+        if (!mObj || !(mObj.signals || []).length) {
+          $("chartModalBody").innerHTML = `<p style="text-align:center;font-weight:700;color:#475569;">No historical records stored for ${esc(marketName)} yet. Click "+ Add Result / Paste Chart" to add records.</p>`;
+        } else {
+          const rows = mObj.signals.map((s) => `
+            <tr>
+              <td>${esc(s.priority)}</td>
+              <td>${esc(s.jodi)}</td>
+              <td>${esc(s.panna)} - ${esc(s.matro_panna.split("-")[0])}</td>
+              <td>${esc(s.hist_weight)}</td>
+              <td>${esc(s.consensus_score)}</td>
+            </tr>
+          `).join("");
+          $("chartModalBody").innerHTML = `
+            <table class="chart-table">
+              <thead>
+                <tr><th>Rank</th><th>Jodi</th><th>Open - Close Pana</th><th>Hist Weight</th><th>Score</th></tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          `;
+        }
+        $("chartModal").classList.add("open");
+      });
+
+      $("closeChartModal").addEventListener("click", () => $("chartModal").classList.remove("open"));
+      $("openIngestBtn").addEventListener("click", () => $("ingestModal").classList.add("open"));
+      $("closeIngestModal").addEventListener("click", () => $("ingestModal").classList.remove("open"));
+      $("marketSearchInput").addEventListener("input", renderMarkets);
+      $("searchBtn").addEventListener("click", renderMarkets);
+      $("floatingRefreshBtn").addEventListener("click", () => loadDashboard(1));
+
+      $("saveSingleBtn").addEventListener("click", async () => {
         const payload = {
           platform: $("inMarket").value,
           date: $("inDate").value,
@@ -435,44 +761,49 @@
         });
         const data = await res.json();
         if (!res.ok) {
-          $("drawerFeedback").style.color = "#f87171";
-          $("drawerFeedback").textContent = data.detail || "Save failed.";
+          $("ingestStatus").style.color = "#dc2626";
+          $("ingestStatus").textContent = data.detail || "Invalid input.";
           return;
         }
-        $("drawerFeedback").style.color = "var(--emerald)";
-        $("drawerFeedback").textContent = `SAVED: ${data.market} (${data.date}) -> Jodi ${data.jodi}`;
-        await fetchDashboard(0);
+        $("ingestStatus").style.color = "#15803d";
+        $("ingestStatus").textContent = `Saved: ${data.market} (${data.date}) -> ${data.open_pana}-${data.jodi}-${data.close_pana}`;
+        await loadDashboard(0);
       });
 
-      $("csvUploadInput").addEventListener("change", async (e) => {
+      $("parseChartBtn").addEventListener("click", async () => {
+        const payload = {
+          market: $("inMarket").value,
+          raw_text: $("pasteChartText").value,
+        };
+        const res = await fetch("/api/parse-chart", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          $("ingestStatus").style.color = "#dc2626";
+          $("ingestStatus").textContent = data.detail || "Parse failed.";
+          return;
+        }
+        $("ingestStatus").style.color = "#15803d";
+        $("ingestStatus").textContent = `Imported +${data.inserted} draws (${data.duplicates} duplicates skipped).`;
+        await loadDashboard(0);
+      });
+
+      $("csvFileInput").addEventListener("change", async (e) => {
         const file = e.target.files[0];
         if (!file) return;
         const fd = new FormData();
         fd.append("file", file);
         const res = await fetch("/api/import/csv", { method: "POST", body: fd });
         const data = await res.json();
-        $("drawerFeedback").textContent = `CSV Imported: +${data.inserted} added, ${data.skipped} skipped.`;
-        await fetchDashboard(0);
+        $("ingestStatus").style.color = "#15803d";
+        $("ingestStatus").textContent = `CSV Imported: +${data.inserted} rows added.`;
+        await loadDashboard(0);
       });
 
-      $("terminalForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const raw = $("terminalInput").value.trim();
-        $("terminalInput").value = "";
-        if (!raw) return;
-        appendLog(`operator@war-room:~$ ${raw}`, "log-info");
-        const cmd = raw.toLowerCase();
-        if (cmd === "help") appendLog("Commands: help | scan | worker | analytics | clear", "log-warn");
-        else if (cmd === "scan") await fetchDashboard(1);
-        else if (cmd === "worker") appendLog(`[WORKER]: SQLite WAL Ledger records: ${latestPayload?.raw_ledger_count ?? 0}`, "log-ok");
-        else if (cmd === "analytics" && latestPayload) appendLog(`[ANALYTICS]: Hot [${latestPayload.hot_jodi_cluster.join(", ")}] | Cold [${latestPayload.cold_dormant_matrix.join(", ")}]`, "log-info");
-        else if (cmd === "clear") $("terminalLogs").innerHTML = "";
-        else appendLog(`Unknown command '${raw}'. Type 'help'.`, "log-warn");
-      });
-
-      updateIstClock();
-      setInterval(updateIstClock, 1000);
-      fetchDashboard(0);
+      updateTimers();
+      setInterval(updateTimers, 1000);
+      loadDashboard(0);
     })();
   </script>
 </body>
