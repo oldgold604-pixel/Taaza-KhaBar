@@ -1,10 +1,10 @@
-"""ALADDIN'S JINN v12.0 — FastAPI Web Dashboard + SQLite WAL + Telegram Webhook."""
+"""ALADDIN'S JINN v12.0 — Real Production FastAPI Web Dashboard + SQLite WAL."""
 import csv
 import io
 import logging
 from contextlib import asynccontextmanager
-from pathlib import Path
 
+import httpx
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -13,7 +13,14 @@ from telegram import Update
 
 from bot import create_telegram_app
 from config import BASE_DIR, WEBHOOK_URL
-from engine import build_dashboard_payload, init_db, save_draw
+from engine import (
+    build_dashboard_payload,
+    clear_all_records,
+    ingest_feed_payload,
+    init_db,
+    parse_and_save_chart_text,
+    save_draw,
+)
 
 logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
@@ -53,6 +60,17 @@ class DrawIn(BaseModel):
     open_pana: str = Field(pattern=r"^\d{3}$")
     close_pana: str = Field(pattern=r"^\d{3}$")
 
+
+class ChartPasteIn(BaseModel):
+    market: str = Field(min_length=2, max_length=80)
+    raw_text: str = Field(min_length=4, max_length=250000)
+
+
+class FeedSyncIn(BaseModel):
+    feed_url: str = Field(min_length=8, max_length=1000)
+    default_market: str = Field(default="", max_length=80)
+
+
 @app.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse)
 def dashboard():
     return (BASE_DIR / "static" / "index.html").read_text(encoding="utf-8")
@@ -60,11 +78,7 @@ def dashboard():
 
 @app.get("/api/health")
 def health():
-    return {
-        "status": "ONLINE & HARVESTING",
-        "version": "12.0.0",
-        "telegram_bot_active": tg_app is not None,
-    }
+    return {"status": "ONLINE", "version": "12.0.0", "mode": "real_production"}
 
 
 @app.get("/api/dashboard")
@@ -81,6 +95,30 @@ def add_draw(item: DrawIn):
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
     return {"saved": True, **saved}
+
+
+@app.post("/api/parse-chart")
+def parse_chart(item: ChartPasteIn):
+    try:
+        return parse_and_save_chart_text(item.raw_text, item.market, source="chart_paste")
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+@app.post("/api/sync-feed")
+async def sync_feed(item: FeedSyncIn):
+    if not item.feed_url.startswith(("http://", "https://")):
+        raise HTTPException(status_code=422, detail="Feed URL must start with http:// or https://")
+    try:
+        async with httpx.AsyncClient(timeout=15.0, follow_redirects=False) as client:
+            resp = await client.get(item.feed_url, headers={"Accept": "application/json,text/csv,*/*"})
+        if resp.status_code >= 300:
+            raise HTTPException(status_code=400, detail=f"Feed returned HTTP {resp.status_code}")
+        return ingest_feed_payload(resp.text, default_market=item.default_market)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Feed sync error: {exc}")
 
 
 @app.post("/api/import/csv")
@@ -103,14 +141,19 @@ async def import_csv(file: UploadFile = File(...)):
     return {"inserted": inserted, "skipped": skipped}
 
 
+@app.post("/api/clear")
+def reset_database():
+    deleted = clear_all_records()
+    return {"cleared": True, "deleted_rows": deleted}
+
+
 @app.get("/api/report.md")
 def export_markdown():
     data = build_dashboard_payload(scan_offset=SCAN_COUNTER["offset"])
     lines = [
-        f"# ALADDIN'S JINN v12.0 — Market-Isolated Consensus & Quality Report",
+        "# ALADDIN'S JINN v12.0 — Real Historical Audit & Market Report",
         f"- **Generated (IST):** {data['ist_day']} {data['ist_time']}",
-        f"- **Hot Jodi Cluster:** {', '.join(data['hot_jodi_cluster'])}",
-        f"- **Cold Dormant Matrix:** {', '.join(data['cold_dormant_matrix'])}",
+        f"- **Total Real Records Stored:** {data['raw_ledger_count']}",
         "",
     ]
     for m in data["markets"]:
@@ -125,9 +168,11 @@ def export_markdown():
     return Response(
         content="\n".join(lines),
         media_type="text/markdown; charset=utf-8",
-        headers={"Content-Disposition": 'attachment; filename="aladdin_jinn_v12_report.md"'},
+        headers={"Content-Disposition": 'attachment; filename="aladdin_jinn_real_report.md"'},
     )
 
+
+@app.post("/webhook")
 async def telegram_webhook(request: Request):
     if not tg_app:
         return {"ok": False, "detail": "Telegram bot token not configured."}
