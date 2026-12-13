@@ -129,7 +129,7 @@ def export_markdown():
         headers={"Content-Disposition": 'attachment; filename="aladdin_jinn_v12_report.md"'},
     )
 
-
+@app.api_route("/", methods=["GET", "HEAD"],
 @app.post("/webhook")
 async def telegram_webhook(request: Request):
     if not tg_app:
