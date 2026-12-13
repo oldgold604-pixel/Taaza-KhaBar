@@ -53,8 +53,7 @@ class DrawIn(BaseModel):
     open_pana: str = Field(pattern=r"^\d{3}$")
     close_pana: str = Field(pattern=r"^\d{3}$")
 
-
-@app.get("/", response_class=HTMLResponse)
+@app.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse)
 def dashboard():
     return (BASE_DIR / "static" / "index.html").read_text(encoding="utf-8")
 
@@ -129,8 +128,6 @@ def export_markdown():
         headers={"Content-Disposition": 'attachment; filename="aladdin_jinn_v12_report.md"'},
     )
 
-@app.api_route("/", methods=["GET", "HEAD"],
-@app.post("/webhook")
 async def telegram_webhook(request: Request):
     if not tg_app:
         return {"ok": False, "detail": "Telegram bot token not configured."}
