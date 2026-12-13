@@ -1,6 +1,6 @@
-fastapi==0.115.6
-uvicorn[standard]==0.34.0
-python-multipart==0.0.20
-python-telegram-bot==20.8
-httpx==0.28.1
-pydantic==2.10.3
+fastapi
+uvicorn[standard]
+python-multipart
+python-telegram-bot>=21.0
+httpx
+pydantic>=2.10.6
