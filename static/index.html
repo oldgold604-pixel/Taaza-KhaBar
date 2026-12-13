@@ -4,14 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#ff0099" />
-  <title>ALADDIN'S JINN — Live Results &amp; Historical Market Charts</title>
+  <title>Taaza KhaBar — Live Results &amp; Automated Market Signals</title>
   <style>
     :root {
       --bg-peach: #ffcc99;
       --bg-card: #ffd8b1;
       --bg-highlight: #ffff00;
       --pink: #ff0099;
-      --pink-dark: #d6007f;
       --red-border: #e11d48;
       --maroon: #881337;
       --navy: #0f172a;
@@ -29,128 +28,194 @@
       color: var(--navy);
       font-family: var(--font-sans);
       line-height: 1.4;
-      padding: 8px 8px 64px;
+      padding: 10px 8px 68px;
+      overflow-x: hidden;
     }
 
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-    }
+    .container { max-width: 740px; margin: 0 auto; }
 
-    /* Top Logo Banner Box */
+    /* 1. Animated Taaza KhaBar Top Name Patti */
     .logo-box {
-      background: var(--bg-card);
-      border: 2px solid var(--red-border);
-      border-radius: 12px;
-      padding: 12px 16px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(120deg, #ffd8b1 0%, #ffe7cc 35%, #ffc799 70%, #ffd8b1 100%);
+      background-size: 200% 200%;
+      animation: gradientShift 5s ease infinite, borderGlowPulse 3s ease-in-out infinite;
+      border: 2.5px solid var(--red-border);
+      border-radius: 14px;
+      padding: 14px 16px;
       text-align: center;
       margin-bottom: 10px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      box-shadow: 0 4px 14px rgba(225, 29, 72, 0.18);
     }
+    .logo-box::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -75%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+      transform: skewX(-24deg);
+      animation: pattiShine 3.6s infinite;
+      pointer-events: none;
+    }
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    @keyframes borderGlowPulse {
+      0%, 100% { box-shadow: 0 3px 10px rgba(255, 0, 153, 0.16); }
+      50% { box-shadow: 0 4px 18px rgba(255, 0, 153, 0.36); }
+    }
+    @keyframes pattiShine {
+      0% { left: -75%; }
+      55%, 100% { left: 135%; }
+    }
+
     .logo-title {
       margin: 0;
-      font-size: 28px;
-      font-weight: 900;
-      letter-spacing: -0.5px;
       display: inline-flex;
       align-items: baseline;
-      gap: 4px;
+      gap: 6px;
+      position: relative;
+      z-index: 2;
+      animation: titleFloat 3.2s ease-in-out infinite;
+    }
+    @keyframes titleFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-2px) scale(1.025); }
     }
     .logo-script {
       color: var(--pink);
       font-style: italic;
       font-family: Georgia, 'Times New Roman', serif;
-      font-size: 34px;
-      text-shadow: 1px 1px 0px rgba(0,0,0,0.12);
+      font-size: 36px;
+      font-weight: 900;
+      text-shadow: 1.5px 1.5px 0px rgba(255, 255, 255, 0.8), 2px 2px 6px rgba(255, 0, 153, 0.28);
     }
     .logo-domain {
       color: #111827;
-      font-size: 22px;
+      font-size: 30px;
       font-weight: 900;
+      letter-spacing: -0.4px;
+      text-shadow: 1px 1px 0px rgba(255, 255, 255, 0.7);
     }
     .ist-strip {
+      position: relative;
+      z-index: 2;
       margin-top: 4px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--maroon);
     }
 
-    /* Intro Paragraph */
     .intro-text {
       text-align: center;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
       color: #1e293b;
-      padding: 4px 10px 10px;
+      padding: 2px 10px 10px;
       margin: 0;
     }
 
-    /* Highlight Banner Strip */
+    /* 2. Jinn Patti with Realistic Animated Smoke Escaping Outside the Box */
+    .smoke-banner-wrapper {
+      position: relative;
+      margin-top: 14px;
+      margin-bottom: 14px;
+      overflow: visible; /* Allows smoke wisps to escape outside the patti */
+    }
     .feature-strip {
-      background: var(--bg-card);
-      border: 2px solid var(--pink);
+      position: relative;
+      background: linear-gradient(135deg, #ffd8b1 0%, #ffcaa0 100%);
+      border: 2.5px solid var(--pink);
       border-radius: 12px;
-      padding: 10px 14px;
+      padding: 11px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 12px;
+      overflow: visible;
+      box-shadow: 0 4px 12px rgba(255, 0, 153, 0.16);
     }
-    .feature-badge {
-      width: 56px;
-      height: 52px;
-      border-radius: 8px;
+    .jinn-box {
+      position: relative;
+      width: 58px;
+      height: 54px;
+      border-radius: 10px;
       background: linear-gradient(135deg, #f59e0b, #dc2626);
       color: #fff;
-      font-size: 26px;
+      font-size: 28px;
       display: grid;
       place-items: center;
       flex-shrink: 0;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.18);
+      z-index: 3;
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.35);
+      animation: jinnHover 2.8s ease-in-out infinite;
     }
+    @keyframes jinnHover {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-3px) rotate(-3deg); }
+    }
+
+    /* Escaping Smoke Particles rising & drifting outside the patti border */
+    .smoke-emitter {
+      position: absolute;
+      left: 16px;
+      top: -6px;
+      width: 70px;
+      height: 60px;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 10;
+    }
+    .smoke-puff {
+      position: absolute;
+      bottom: 8px;
+      left: 14px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.92) 0%, rgba(226, 232, 240, 0.58) 45%, rgba(255, 255, 255, 0) 75%);
+      filter: blur(5px);
+      opacity: 0;
+      animation: smokeEscape 3.8s ease-out infinite;
+    }
+    .smoke-puff.p1 { animation-delay: 0s; left: 10px; }
+    .smoke-puff.p2 { animation-delay: 0.95s; left: 24px; width: 34px; height: 34px; }
+    .smoke-puff.p3 { animation-delay: 1.9s; left: 16px; width: 30px; height: 30px; }
+    .smoke-puff.p4 { animation-delay: 2.85s; left: 28px; width: 36px; height: 36px; }
+
+    @keyframes smokeEscape {
+      0% {
+        transform: translate(0px, 6px) scale(0.55);
+        opacity: 0;
+      }
+      22% {
+        opacity: 0.88;
+      }
+      60% {
+        transform: translate(18px, -24px) scale(1.45);
+        opacity: 0.55;
+      }
+      100% {
+        transform: translate(38px, -54px) scale(2.25);
+        opacity: 0;
+      }
+    }
+
     .feature-label {
-      font-size: 17px;
-      font-weight: 800;
+      position: relative;
+      z-index: 2;
+      font-size: 16.5px;
+      font-weight: 900;
       font-style: italic;
       color: #0f172a;
       text-align: right;
       flex: 1;
     }
 
-    .section-heading {
-      text-align: center;
-      font-size: 18px;
-      font-weight: 900;
-      margin: 10px 0;
-      color: #0f172a;
-    }
-
-    /* Sub-header Info Box */
-    .info-box {
-      background: var(--bg-card);
-      border: 2px solid var(--red-border);
-      border-radius: 12px;
-      padding: 10px 14px;
-      text-align: center;
-      margin-bottom: 12px;
-    }
-    .info-box h2 {
-      margin: 0 0 4px;
-      font-size: 16px;
-      font-weight: 800;
-      font-style: italic;
-      color: #0f172a;
-    }
-    .info-box p {
-      margin: 0;
-      font-size: 12.5px;
-      font-weight: 600;
-      font-style: italic;
-      color: #1e293b;
-    }
-
-    /* Pink Magenta Header Bar */
     .pink-bar {
       background: var(--pink);
       color: #ffffff;
@@ -161,10 +226,8 @@
       border-radius: 10px;
       margin-bottom: 6px;
       letter-spacing: 0.3px;
-      box-shadow: 0 2px 4px rgba(255, 0, 153, 0.25);
     }
 
-    /* Today Lucky Number 2-Column Split Card */
     .lucky-card {
       background: var(--bg-card);
       border: 2px solid var(--red-border);
@@ -174,50 +237,21 @@
       margin-bottom: 12px;
       overflow: hidden;
     }
-    .lucky-col {
-      padding: 12px 10px;
-      text-align: center;
-    }
-    .lucky-col:first-child {
-      border-right: 1.5px solid var(--red-border);
-    }
-    .lucky-title {
-      font-size: 16px;
-      font-weight: 900;
-      font-style: italic;
-      color: #1e1b4b;
-      margin: 0 0 6px;
-    }
-    .golden-digits {
-      font-size: 22px;
-      font-weight: 900;
-      font-style: italic;
-      color: #0f172a;
-      letter-spacing: 1px;
-    }
-    .final-ank-list {
-      font-size: 12.5px;
-      font-weight: 800;
-      font-style: italic;
-      color: #0f172a;
-      line-height: 1.55;
-    }
+    .lucky-col { padding: 12px 10px; text-align: center; }
+    .lucky-col:first-child { border-right: 1.5px solid var(--red-border); }
+    .lucky-title { font-size: 16px; font-weight: 900; font-style: italic; color: #1e1b4b; margin: 0 0 6px; }
+    .golden-digits { font-size: 22px; font-weight: 900; font-style: italic; color: #0f172a; letter-spacing: 1px; }
+    .final-ank-list { font-size: 12.5px; font-weight: 800; font-style: italic; color: #0f172a; line-height: 1.55; }
 
-    /* Live Banner & Search Row */
     .live-banner {
       background: var(--bg-card);
       border: 2px solid var(--red-border);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       text-align: center;
       margin-bottom: 10px;
     }
-    .live-banner-text {
-      font-size: 18px;
-      font-weight: 900;
-      color: var(--maroon);
-      margin: 0;
-    }
+    .live-banner-text { font-size: 17px; font-weight: 900; color: var(--maroon); margin: 0; }
 
     .search-sync-bar {
       background: var(--bg-card);
@@ -230,70 +264,21 @@
       margin-bottom: 10px;
     }
     .search-input {
-      flex: 1;
-      background: #ffffff;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 14px;
-      color: #0f172a;
-      outline: none;
+      flex: 1; background: #ffffff; border: 1.5px solid #cbd5e1;
+      border-radius: 8px; padding: 8px 12px; font-size: 14px; color: #0f172a; outline: none;
     }
     .search-btn {
-      background: var(--purple-pill);
-      color: #fff;
-      border: 0;
-      border-radius: 8px;
-      width: 40px;
-      height: 36px;
-      font-size: 16px;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
+      background: var(--purple-pill); color: #fff; border: 0;
+      border-radius: 8px; width: 40px; height: 36px; font-size: 16px; cursor: pointer;
     }
     .sync-badge {
-      background: #fff7ed;
-      border: 1.5px solid #fdba74;
-      border-radius: 20px;
-      padding: 6px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #1e293b;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      white-space: nowrap;
+      background: #fff7ed; border: 1.5px solid #fdba74; border-radius: 20px;
+      padding: 6px 11px; font-size: 12px; font-weight: 700; color: #1e293b;
+      display: flex; align-items: center; gap: 5px; white-space: nowrap;
     }
-    .sync-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #22c55e;
-    }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
 
-    /* Action Toolbar */
-    .admin-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: center;
-      margin-bottom: 10px;
-    }
-    .action-pill {
-      background: var(--purple-pill);
-      color: #ffffff;
-      border: 0;
-      border-radius: 20px;
-      padding: 7px 14px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
-    }
-    .action-pill:hover { background: var(--purple-hover); }
-    .action-pill.gold { background: #b45309; }
-
-    /* Market Result Rows (Classic DPBoss Layout) */
+    /* Market Cards with Automatic 6-10 Jodis, 4-7 Panas & 4-6 Matro Panas */
     .market-list {
       border: 2px solid var(--red-border);
       border-radius: 12px;
@@ -301,220 +286,125 @@
       background: var(--bg-card);
       margin-bottom: 16px;
     }
-    .market-row {
-      padding: 12px 12px;
-      border-bottom: 1.5px solid var(--red-border);
+    .market-block {
+      border-bottom: 2px solid var(--red-border);
+      padding: 12px 12px 14px;
+    }
+    .market-block:last-child { border-bottom: 0; }
+    .market-block.highlight { background-color: var(--bg-highlight); }
+
+    .market-top-row {
       display: grid;
       grid-template-columns: 74px 1fr 74px;
       align-items: center;
       gap: 8px;
       text-align: center;
-      transition: background 0.15s ease;
     }
-    .market-row:last-child { border-bottom: 0; }
-    .market-row.highlight {
-      background-color: var(--bg-highlight);
-    }
-
     .pill-btn {
-      background: var(--purple-pill);
-      color: #ffffff;
-      border: 0;
-      border-radius: 20px;
-      padding: 7px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      width: 100%;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      background: var(--purple-pill); color: #ffffff; border: 0;
+      border-radius: 20px; padding: 7px 12px; font-size: 13px;
+      font-weight: 700; cursor: pointer; width: 100%;
     }
     .pill-btn:hover { background: var(--purple-hover); }
-
     .m-title {
-      font-size: 18px;
-      font-weight: 900;
-      font-style: italic;
-      color: #0f172a;
-      text-transform: uppercase;
-      margin: 0 0 3px;
-      letter-spacing: 0.3px;
+      font-size: 18px; font-weight: 900; font-style: italic;
+      color: #0f172a; text-transform: uppercase; margin: 0 0 2px;
     }
-    .m-result {
-      font-size: 19px;
+    .m-result { font-size: 19px; font-weight: 900; color: var(--maroon); margin: 0 0 2px; }
+    .m-time { font-size: 12px; font-weight: 800; color: var(--green-time); margin: 0; }
+
+    .signal-panel {
+      margin-top: 10px;
+      background: rgba(255, 255, 255, 0.84);
+      border: 1.5px solid #fb7185;
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: left;
+    }
+    .sig-group { margin-bottom: 7px; }
+    .sig-group:last-child { margin-bottom: 0; }
+    .sig-label {
+      font-size: 11.5px;
       font-weight: 900;
       color: var(--maroon);
-      margin: 0 0 3px;
-      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
     }
-    .m-time {
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--green-time);
-      margin: 0;
-    }
-    .m-meta {
-      font-size: 11px;
-      font-weight: 700;
-      color: #475569;
-      margin-top: 2px;
-    }
-
-    /* Modals & Drawers for Jodi Chart, Panel Chart & Data Ingestion */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.68);
-      display: none;
+    .badge-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .num-chip {
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 60;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 900;
+    }
+    .num-chip.jodi { background: #ffe4e6; border: 1px solid #f43f5e; color: #881337; }
+    .num-chip.pana { background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; }
+    .num-chip.matro { background: #ede9fe; border: 1px solid #7c3aed; color: #4c1d95; }
+    .chip-pct { font-size: 10px; font-weight: 700; opacity: 0.85; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.68);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60;
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
-      background: #fff7ed;
-      border: 2.5px solid var(--red-border);
-      border-radius: 14px;
-      width: 100%;
-      max-width: 560px;
-      max-height: 88vh;
-      overflow-y: auto;
-      padding: 16px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+      background: #fff7ed; border: 2.5px solid var(--red-border); border-radius: 14px;
+      width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto; padding: 16px;
     }
     .modal-head {
-      background: var(--pink);
-      color: #fff;
-      padding: 10px 14px;
-      border-radius: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 800;
-      margin-bottom: 12px;
+      background: var(--pink); color: #fff; padding: 10px 14px; border-radius: 8px;
+      display: flex; justify-content: space-between; align-items: center; font-weight: 800; margin-bottom: 12px;
     }
     .modal-close {
-      background: #fff;
-      color: var(--pink);
-      border: 0;
-      border-radius: 6px;
-      padding: 4px 10px;
-      font-weight: 900;
-      cursor: pointer;
+      background: #fff; color: var(--pink); border: 0; border-radius: 6px; padding: 4px 10px; font-weight: 900; cursor: pointer;
     }
+    .chart-table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: center; background: #fff; }
+    .chart-table th { background: var(--bg-peach); color: #0f172a; padding: 8px; border: 1px solid var(--red-border); }
+    .chart-table td { padding: 8px; border: 1px solid #fdba74; font-weight: 800; color: var(--maroon); }
 
-    .chart-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      text-align: center;
-      background: #fff;
-    }
-    .chart-table th {
-      background: var(--bg-peach);
-      color: #0f172a;
-      padding: 8px;
-      border: 1px solid var(--red-border);
-      font-weight: 800;
-    }
-    .chart-table td {
-      padding: 8px;
-      border: 1px solid #fdba74;
-      font-weight: 800;
-      color: var(--maroon);
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    .modal-card label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: #1e293b;
-      margin-bottom: 8px;
-    }
-    .modal-card input, .modal-card select, .modal-card textarea {
-      width: 100%;
-      margin-top: 4px;
-      padding: 8px 10px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 13px;
-      background: #fff;
-    }
-    .submit-pink {
-      width: 100%;
-      background: var(--pink);
-      color: #fff;
-      border: 0;
-      border-radius: 8px;
-      padding: 10px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    /* Floating Bottom-Right Refresh Button (Matches Screenshot) */
     .floating-refresh {
-      position: fixed;
-      right: 14px;
-      bottom: 16px;
-      background: var(--blue-btn);
-      color: #ffffff;
-      border: 1.5px solid #e0f2fe;
-      border-radius: 8px;
-      padding: 9px 16px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.28);
-      z-index: 50;
+      position: fixed; right: 14px; bottom: 16px; background: var(--blue-btn);
+      color: #ffffff; border: 1.5px solid #e0f2fe; border-radius: 8px;
+      padding: 9px 16px; font-size: 14px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.28); z-index: 50;
     }
-    .floating-refresh:hover { filter: brightness(1.1); }
-
-    footer {
-      text-align: center;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #475569;
-      margin-top: 14px;
-    }
+    footer { text-align: center; font-size: 11.5px; font-weight: 700; color: #475569; margin-top: 14px; }
   </style>
 </head>
 <body>
   <div class="container">
-    <!-- Top Brand Header Box -->
+    <!-- Animated Taaza KhaBar Top Name Patti -->
     <div class="logo-box">
       <h1 class="logo-title">
-        <span class="logo-script">Aladdin</span>
-        <span class="logo-domain">JINN.PRO</span>
+        <span class="logo-script">Taaza</span>
+        <span class="logo-domain">KhaBar</span>
       </h1>
-      <div class="ist-strip">IST: <span id="istClock">--:--:--</span> · <span id="istDay">MONDAY</span> · Market-Isolated Statistical Ledger</div>
+      <div class="ist-strip">IST: <span id="istClock">--:--:--</span> · <span id="istDay">MONDAY</span> · Automated Statistical Matrix</div>
     </div>
 
     <p class="intro-text">
-      ALADDIN JINN provides fast historical chart records, Pana-to-Jodi mathematical verification (sum mod 10), and walk-forward statistical summaries across isolated markets with simple mobile-first navigation.
+      Taaza KhaBar automatically analyzes isolated market charts (Kalyan, Milan, Rajdhani, Main Bazar) using Pana-to-Jodi math (sum mod 10), weekday frequency lift, and recency weighting to generate daily Top 6–10 Jodis, Top 4–7 Panas, and Top 4–6 Matro Panas.
     </p>
 
-    <!-- Latest Results Highlight Strip -->
-    <div class="feature-strip">
-      <div class="feature-badge" aria-hidden="true">🧞‍♂️</div>
-      <div class="feature-label">Latest Historical &amp; Live Market Results</div>
+    <!-- Jinn Patti with Realistic Animated Smoke Escaping Outside -->
+    <div class="smoke-banner-wrapper">
+      <div class="feature-strip">
+        <div class="jinn-box" aria-hidden="true">🧞‍♂️</div>
+        <div class="smoke-emitter" aria-hidden="true">
+          <span class="smoke-puff p1"></span>
+          <span class="smoke-puff p2"></span>
+          <span class="smoke-puff p3"></span>
+          <span class="smoke-puff p4"></span>
+        </div>
+        <div class="feature-label">Latest Historical &amp; Automated Market Signals</div>
+      </div>
     </div>
 
-    <div class="section-heading">Aladdin Jinn Market Results Today</div>
-
-    <!-- Today's Results and Past Charts Info Card -->
-    <div class="info-box">
-      <h2>Today's Results and Past Charts</h2>
-      <p>Browse live market cards below. Click <strong>Jodi</strong> or <strong>Panel</strong> next to any market to inspect its past chart records and statistical frequencies.</p>
-    </div>
-
-    <!-- Today Lucky / Statistical Ank Section -->
     <div class="pink-bar">Today Statistical Ank Summary</div>
     <div class="lucky-card">
       <div class="lucky-col">
@@ -527,41 +417,31 @@
       </div>
     </div>
 
-    <!-- Live Matka Results Banner -->
-    <div class="pink-bar">Live Market Results</div>
+    <div class="pink-bar">Live Market Results &amp; Auto Signals</div>
     <div class="live-banner">
       <p class="live-banner-text">Sabse Pehle Sabse Tez Live Records</p>
     </div>
 
-    <!-- Search Market & Sync Timer Bar -->
     <div class="search-sync-bar">
       <input type="text" class="search-input" id="marketSearchInput" placeholder="Search market (e.g. Kalyan, Milan, Rajdhani)…" />
       <button type="button" class="search-btn" id="searchBtn" title="Search">🔍</button>
       <div class="sync-badge">
         <span class="sync-dot"></span>
-        <span>Last Sync: <strong id="syncAgeLabel">0s</strong></span>
+        <span>Auto Sync: <strong id="syncAgeLabel">0s</strong></span>
       </div>
     </div>
 
-    <!-- Compact Admin Controls (Add Real Data / Paste Chart / Export) -->
-    <div class="admin-bar">
-      <button type="button" class="action-pill" id="openIngestBtn">+ Add Result / Paste Chart</button>
-      <a class="action-pill gold" href="/api/report.md">Export Audit (.MD)</a>
-    </div>
-
-    <!-- Matka Results by Market Section -->
-    <div class="pink-bar">Results by Market</div>
+    <div class="pink-bar">Automated Signals by Market</div>
     <div class="market-list" id="marketListContainer"></div>
 
     <footer>
-      ALADDIN JINN · Developed by SHAIKH SHAHBAZ · Historical Statistical &amp; Data Audit Portal (No Future Guarantees)
+      Taaza KhaBar · Developed by SHAIKH SHAHBAZ · Automated Statistical Ranking Engine
     </footer>
   </div>
 
-  <!-- Floating Bottom-Right Refresh Button -->
   <button type="button" class="floating-refresh" id="floatingRefreshBtn">Refresh</button>
 
-  <!-- Modal 1: Jodi & Panel Past Chart Viewer -->
+  <!-- Jodi / Panel Chart Breakdown Modal -->
   <div class="modal-backdrop" id="chartModal">
     <div class="modal-card">
       <div class="modal-head">
@@ -572,63 +452,8 @@
     </div>
   </div>
 
-  <!-- Modal 2: Real Data Ingestion (Single Draw / Chart Paste / CSV) -->
-  <div class="modal-backdrop" id="ingestModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <span>Add Real Historical Data</span>
-        <button type="button" class="modal-close" id="closeIngestModal">X</button>
-      </div>
-
-      <label>Select Market
-        <select id="inMarket">
-          <option value="Kalyan">Kalyan</option>
-          <option value="Milan Day">Milan Day</option>
-          <option value="Milan Night">Milan Night</option>
-          <option value="Rajdhani Day">Rajdhani Day</option>
-          <option value="Rajdhani Night">Rajdhani Night</option>
-          <option value="Main Bazar">Main Bazar</option>
-        </select>
-      </label>
-
-      <div class="form-grid">
-        <label>Opening Date (IST)<input type="date" id="inDate" /></label>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-          <label>Open Pana<input type="text" id="inOpenPana" maxlength="3" inputmode="numeric" placeholder="690" /></label>
-          <label>Close Pana<input type="text" id="inClosePana" maxlength="3" inputmode="numeric" placeholder="290" /></label>
-        </div>
-      </div>
-      <button type="button" class="submit-pink" id="saveSingleBtn">Save Draw Result</button>
-
-      <hr style="border:0;border-top:1.5px solid #fdba74;margin:14px 0;" />
-
-      <label>Or Paste Chart Lines (Date + Open Pana + Close Pana)
-        <textarea id="pasteChartText" rows="3" placeholder="2026-12-12  690  290&#10;2026-12-13  346  780"></textarea>
-      </label>
-      <button type="button" class="submit-pink" style="background:#5b3cc4;" id="parseChartBtn">Auto-Parse &amp; Save Chart</button>
-
-      <div style="margin-top:10px;text-align:center;">
-        <label class="action-pill" style="display:inline-block;cursor:pointer;">
-          Upload CSV File
-          <input type="file" id="csvFileInput" accept=".csv" style="display:none;" />
-        </label>
-      </div>
-
-      <div id="ingestStatus" style="margin-top:10px;font-size:12.5px;font-weight:800;color:#15803d;text-align:center;"></div>
-    </div>
-  </div>
-
   <script>
     (function () {
-      const MARKET_SCHEDULES = {
-        "Kalyan": "03:45 PM - 05:45 PM",
-        "Milan Day": "03:00 PM - 05:00 PM",
-        "Milan Night": "09:00 PM - 11:00 PM",
-        "Rajdhani Day": "03:10 PM - 05:10 PM",
-        "Rajdhani Night": "09:30 PM - 11:45 PM",
-        "Main Bazar": "09:40 PM - 12:05 AM"
-      };
-
       let dashboardData = null;
       let lastSyncTimestamp = Date.now();
 
@@ -650,12 +475,12 @@
 
       function renderMarkets() {
         if (!dashboardData) return;
+
         const query = $("marketSearchInput").value.trim().toLowerCase();
         const markets = (dashboardData.markets || []).filter((m) =>
           !query || m.market.toLowerCase().includes(query)
         );
 
-        // Golden Ank (Top 4 frequent Anks derived from Hot Jodi Cluster)
         const hotJodis = dashboardData.hot_jodi_cluster || [];
         const ankSet = [];
         hotJodis.forEach((j) => {
@@ -664,37 +489,49 @@
         });
         $("goldenAnkDisplay").textContent = ankSet.length ? ankSet.slice(0, 4).join("-") : "4-9-2-7";
 
-        // Final Ank list per market
         const finalLines = (dashboardData.markets || []).slice(0, 4).map((m) => {
-          const topSig = (m.signals || [])[0];
-          const ank = topSig ? topSig.jodi[1] : "-";
+          const topJ = (m.top_jodis || [])[0];
+          const ank = topJ ? topJ.value[1] : "-";
           return `${esc(m.market.toUpperCase())} - ${esc(ank)}`;
         });
         $("finalAnkList").innerHTML = finalLines.join("<br/>");
 
-        // Render DPBoss-style Market Rows
         $("marketListContainer").innerHTML = markets.map((m, idx) => {
-          const topSig = (m.signals || [])[0];
-          const openPana = topSig ? topSig.panna : "***";
-          const jodi = topSig ? topSig.jodi : "**";
-          const closePana = topSig ? topSig.matro_panna.split("-")[0] : "***";
-          const resultStr = `${openPana}-${jodi}-${closePana}`;
-          const timeWindow = MARKET_SCHEDULES[m.market] || "12:00 PM - 02:00 PM";
           const isHighlight = idx === 0;
+          const jChips = (m.top_jodis || []).map((x) =>
+            `<span class="num-chip jodi">${esc(x.value)} <span class="chip-pct">${x.score_pct}%</span></span>`
+          ).join("");
+          const pChips = (m.top_panas || []).map((x) =>
+            `<span class="num-chip pana">${esc(x.value)} <span class="chip-pct">${x.score_pct}%</span></span>`
+          ).join("");
+          const mpChips = (m.top_matro_panas || []).map((x) =>
+            `<span class="num-chip matro">${esc(x.value)} <span class="chip-pct">${x.score_pct}%</span></span>`
+          ).join("");
 
           return `
-            <div class="market-row ${isHighlight ? "highlight" : ""}">
-              <div>
-                <button type="button" class="pill-btn" data-chart-type="Jodi" data-market="${esc(m.market)}">Jodi</button>
+            <div class="market-block ${isHighlight ? "highlight" : ""}">
+              <div class="market-top-row">
+                <div><button type="button" class="pill-btn" data-chart-type="Jodi" data-market="${esc(m.market)}">Jodi</button></div>
+                <div>
+                  <div class="m-title">${esc(m.market)}</div>
+                  <div class="m-result">${esc(m.latest_result)}</div>
+                  <div class="m-time">${esc(m.time_window)}</div>
+                </div>
+                <div><button type="button" class="pill-btn" data-chart-type="Panel" data-market="${esc(m.market)}">Panel</button></div>
               </div>
-              <div>
-                <div class="m-title">${esc(m.market)}</div>
-                <div class="m-result">${esc(resultStr)}</div>
-                <div class="m-time">${esc(timeWindow)}</div>
-                <div class="m-meta">Records: ${m.quality.records} · Audit Grade: ${esc(m.quality.grade)}</div>
-              </div>
-              <div>
-                <button type="button" class="pill-btn" data-chart-type="Panel" data-market="${esc(m.market)}">Panel</button>
+              <div class="signal-panel">
+                <div class="sig-group">
+                  <div class="sig-label"><span>Top Jodis (${m.top_jodis.length} Signals)</span><span>Grade ${esc(m.quality.grade)}</span></div>
+                  <div class="badge-row">${jChips}</div>
+                </div>
+                <div class="sig-group">
+                  <div class="sig-label"><span>Top Panas (${m.top_panas.length} Signals)</span><span>Weekday + Recency</span></div>
+                  <div class="badge-row">${pChips}</div>
+                </div>
+                <div class="sig-group">
+                  <div class="sig-label"><span>Top Matro Panas (${m.top_matro_panas.length} Signals)</span><span>Pana-Jodi Lift</span></div>
+                  <div class="badge-row">${mpChips}</div>
+                </div>
               </div>
             </div>
           `;
@@ -709,97 +546,36 @@
         renderMarkets();
       }
 
-      // Open Jodi / Panel Chart Modal when clicking pill buttons
       $("marketListContainer").addEventListener("click", (e) => {
         const btn = e.target.closest("[data-chart-type]");
         if (!btn || !dashboardData) return;
         const type = btn.getAttribute("data-chart-type");
         const marketName = btn.getAttribute("data-market");
         const mObj = (dashboardData.markets || []).find((x) => x.market === marketName);
-        $("chartModalTitle").textContent = `${marketName.toUpperCase()} — ${type} Statistical Chart`;
+        $("chartModalTitle").textContent = `${marketName.toUpperCase()} — ${type} Ranked Breakdown`;
 
-        if (!mObj || !(mObj.signals || []).length) {
-          $("chartModalBody").innerHTML = `<p style="text-align:center;font-weight:700;color:#475569;">No historical records stored for ${esc(marketName)} yet. Click "+ Add Result / Paste Chart" to add records.</p>`;
-        } else {
-          const rows = mObj.signals.map((s) => `
-            <tr>
-              <td>${esc(s.priority)}</td>
-              <td>${esc(s.jodi)}</td>
-              <td>${esc(s.panna)} - ${esc(s.matro_panna.split("-")[0])}</td>
-              <td>${esc(s.hist_weight)}</td>
-              <td>${esc(s.consensus_score)}</td>
-            </tr>
-          `).join("");
-          $("chartModalBody").innerHTML = `
-            <table class="chart-table">
-              <thead>
-                <tr><th>Rank</th><th>Jodi</th><th>Open - Close Pana</th><th>Hist Weight</th><th>Score</th></tr>
-              </thead>
-              <tbody>${rows}</tbody>
-            </table>
-          `;
-        }
+        const list = type === "Jodi" ? (mObj?.top_jodis || []) : (mObj?.top_panas || []);
+        const rows = list.map((item, i) => `
+          <tr>
+            <td>#${i + 1}</td>
+            <td>${esc(item.value)}</td>
+            <td>${item.count}x</td>
+            <td>${item.score_pct}%</td>
+          </tr>
+        `).join("");
+        $("chartModalBody").innerHTML = `
+          <table class="chart-table">
+            <thead><tr><th>Rank</th><th>${esc(type)}</th><th>Hits</th><th>Confidence</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
         $("chartModal").classList.add("open");
       });
 
       $("closeChartModal").addEventListener("click", () => $("chartModal").classList.remove("open"));
-      $("openIngestBtn").addEventListener("click", () => $("ingestModal").classList.add("open"));
-      $("closeIngestModal").addEventListener("click", () => $("ingestModal").classList.remove("open"));
       $("marketSearchInput").addEventListener("input", renderMarkets);
       $("searchBtn").addEventListener("click", renderMarkets);
       $("floatingRefreshBtn").addEventListener("click", () => loadDashboard(1));
-
-      $("saveSingleBtn").addEventListener("click", async () => {
-        const payload = {
-          platform: $("inMarket").value,
-          date: $("inDate").value,
-          open_pana: $("inOpenPana").value.trim().padStart(3, "0"),
-          close_pana: $("inClosePana").value.trim().padStart(3, "0"),
-        };
-        const res = await fetch("/api/results", {
-          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          $("ingestStatus").style.color = "#dc2626";
-          $("ingestStatus").textContent = data.detail || "Invalid input.";
-          return;
-        }
-        $("ingestStatus").style.color = "#15803d";
-        $("ingestStatus").textContent = `Saved: ${data.market} (${data.date}) -> ${data.open_pana}-${data.jodi}-${data.close_pana}`;
-        await loadDashboard(0);
-      });
-
-      $("parseChartBtn").addEventListener("click", async () => {
-        const payload = {
-          market: $("inMarket").value,
-          raw_text: $("pasteChartText").value,
-        };
-        const res = await fetch("/api/parse-chart", {
-          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          $("ingestStatus").style.color = "#dc2626";
-          $("ingestStatus").textContent = data.detail || "Parse failed.";
-          return;
-        }
-        $("ingestStatus").style.color = "#15803d";
-        $("ingestStatus").textContent = `Imported +${data.inserted} draws (${data.duplicates} duplicates skipped).`;
-        await loadDashboard(0);
-      });
-
-      $("csvFileInput").addEventListener("change", async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const fd = new FormData();
-        fd.append("file", file);
-        const res = await fetch("/api/import/csv", { method: "POST", body: fd });
-        const data = await res.json();
-        $("ingestStatus").style.color = "#15803d";
-        $("ingestStatus").textContent = `CSV Imported: +${data.inserted} rows added.`;
-        await loadDashboard(0);
-      });
 
       updateTimers();
       setInterval(updateTimers, 1000);
