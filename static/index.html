@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#060911" />
+  <title>ALADDIN'S JINN v12.0 — Quantum Neural Engine &amp; Background Harvester</title>
+  <style>
+    :root {
+      --bg-deep: #060911;
+      --bg-card: #0e1422;
+      --bg-row: #111827;
+      --bg-row-alt: #0d1320;
+      --border: #1e293b;
+      --border-glow: rgba(245, 158, 11, 0.38);
+      --gold: #f59e0b;
+      --gold-bright: #fbbf24;
+      --emerald: #10b981;
+      --cyan: #38bdf8;
+      --text-main: #f1f5f9;
+      --text-muted: #64748b;
+      --text-dim: #94a3b8;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 50% 0%, #0f172a 0%, var(--bg-deep) 55%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+    }
+    header {
+      background: rgba(6, 9, 17, 0.94);
+      border-bottom: 1px solid var(--border);
+      padding: 14px max(16px, calc((100% - 1340px)/2));
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(10px);
+    }
+    .brand-box { display: flex; align-items: center; gap: 12px; }
+    .jinn-avatar {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid var(--gold);
+      display: grid; place-items: center; font-size: 20px;
+      box-shadow: 0 0 15px rgba(245, 158, 11, 0.25);
+    }
+    .brand-title {
+      font-family: var(--font-mono); font-weight: 800; font-size: 17px;
+      letter-spacing: 0.8px; color: var(--gold-bright); margin: 0;
+    }
+    .brand-sub {
+      font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 1.4px;
+      color: var(--emerald); text-transform: uppercase; margin-top: 2px;
+    }
+    .header-telemetry { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .telemetry-pill {
+      background: #0d1320; border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 6px;
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+      color: var(--gold-bright); display: flex; align-items: center; gap: 7px;
+    }
+    .telemetry-pill.day { color: var(--cyan); }
+    .dot-pulse {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--gold-bright); box-shadow: 0 0 8px var(--gold-bright);
+      animation: pulse 1.6s infinite;
+    }
+    .dot-pulse.green { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
+
+    main { max-width: 1340px; margin: 22px auto 60px; padding: 0 16px; }
+    .telemetry-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px; margin-bottom: 16px;
+    }
+    .t-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px 18px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .t-card-top {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 1px;
+      color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;
+    }
+    .t-card-value {
+      font-family: var(--font-mono); font-size: 20px; font-weight: 800;
+      color: var(--emerald); margin-bottom: 4px;
+    }
+    .t-card-value.gold { color: var(--gold-bright); font-size: 25px; }
+    .t-card-value.cyan { color: var(--cyan); font-size: 25px; }
+    .t-card-value.time { color: #e2e8f0; font-size: 17px; }
+    .t-card-foot { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+
+    .btn-deep-scan {
+      margin-top: 10px; width: 100%;
+      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+      color: #090d16; border: 0; border-radius: 6px; padding: 9px 12px;
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 800;
+      letter-spacing: 0.8px; text-transform: uppercase; cursor: pointer;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.25);
+    }
+    .btn-deep-scan:hover { filter: brightness(1.08); }
+
+    .cluster-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .cluster-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 15px 18px;
+    }
+    .cluster-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.8px; margin-bottom: 12px;
+    }
+    .cluster-title { font-weight: 800; color: var(--text-main); }
+    .cluster-tag { color: var(--text-muted); font-size: 10.5px; }
+    .chip-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .jodi-chip {
+      min-width: 44px; padding: 7px 11px; border-radius: 6px;
+      text-align: center; font-family: var(--font-mono); font-size: 13.5px; font-weight: 800;
+    }
+    .jodi-chip.hot {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.45); color: var(--gold-bright);
+    }
+    .jodi-chip.cold {
+      background: rgba(56, 189, 248, 0.10);
+      border: 1px solid rgba(56, 189, 248, 0.40); color: var(--cyan);
+    }
+    .cluster-desc { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+
+    .toolbar-actions {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 16px;
+      background: #0a0f1a; border: 1px solid var(--border);
+      padding: 10px 14px; border-radius: 10px;
+    }
+    .toolbar-note { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); }
+    .mini-btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .mini-btn {
+      background: #131c2e; color: #e2e8f0; border: 1px solid #263449;
+      padding: 7px 12px; border-radius: 6px; font-family: var(--font-mono);
+      font-size: 11px; font-weight: 700; cursor: pointer; text-decoration: none;
+    }
+    .mini-btn:hover { border-color: var(--gold); color: var(--gold-bright); }
+
+    .drawer-panel {
+      background: var(--bg-card); border: 1px solid var(--border-glow);
+      border-radius: 10px; padding: 18px; margin-bottom: 18px; display: none;
+    }
+    .drawer-panel.open { display: block; }
+    .drawer-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+    .drawer-panel label { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); display: block; }
+    .drawer-panel input, .drawer-panel select {
+      width: 100%; margin-top: 5px; background: #060911; border: 1px solid var(--border);
+      color: var(--text-main); padding: 9px 10px; border-radius: 6px;
+      font-family: var(--font-mono); font-size: 12px;
+    }
+
+    .market-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px 20px; margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .market-card-head {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 12px; margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .market-name { font-size: 18px; font-weight: 800; color: var(--gold-bright); margin: 0 0 4px; }
+    .market-sub { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-dim); }
+    .badge-harvested {
+      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.4);
+      color: var(--emerald); font-family: var(--font-mono); font-size: 10.5px;
+      font-weight: 800; padding: 6px 11px; border-radius: 5px; letter-spacing: 0.8px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; font-family: var(--font-mono); }
+    thead tr { background: #070b14; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    th {
+      text-align: left; padding: 11px 14px; font-size: 10.5px; letter-spacing: 0.8px;
+      color: var(--text-muted); text-transform: uppercase; font-weight: 700;
+    }
+    tbody tr { background: var(--bg-row-alt); border-bottom: 1px solid rgba(30, 41, 59, 0.65); }
+    tbody tr:nth-child(even) { background: var(--bg-row); }
+    tbody tr:hover { background: #162033; }
+    td { padding: 12px 14px; font-size: 12.5px; color: #cbd5e1; }
+    .col-prio { color: var(--text-muted); font-weight: 700; }
+    .col-jodi { color: var(--gold-bright); font-size: 15px; font-weight: 800; }
+    .col-panna { color: #e2e8f0; font-weight: 700; }
+    .col-matro { color: var(--text-dim); }
+    .col-weight { color: var(--cyan); font-weight: 700; }
+    .col-sent { color: #a78bfa; font-weight: 700; }
+    .col-cartoon { color: #fb923c; font-weight: 700; }
+    .col-prob { color: var(--emerald); font-size: 14px; font-weight: 800; }
+
+    .terminal-card {
+      background: #05080f; border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px 18px; margin-top: 22px; font-family: var(--font-mono);
+    }
+    .terminal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid #131c2e;
+    }
+    .terminal-title { color: var(--emerald); font-weight: 800; letter-spacing: 0.6px; }
+    .terminal-ver { color: var(--text-muted); }
+    .terminal-logs { max-height: 185px; overflow-y: auto; font-size: 12px; line-height: 1.65; color: #94a3b8; margin-bottom: 10px; }
+    .log-line { margin: 2px 0; }
+    .log-ok { color: var(--emerald); }
+    .log-warn { color: var(--gold-bright); }
+    .log-info { color: var(--cyan); }
+    .terminal-input-row { display: flex; align-items: center; gap: 8px; border-top: 1px solid #131c2e; padding-top: 10px; }
+    .prompt-label { color: var(--emerald); font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .terminal-input {
+      flex: 1; background: transparent; border: 0; outline: none;
+      color: var(--text-main); font-family: var(--font-mono); font-size: 12.5px;
+    }
+    footer {
+      text-align: center; padding: 20px 16px 36px; font-family: var(--font-mono);
+      font-size: 11px; color: var(--text-muted);
+    }
+    @media (max-width: 960px) { .telemetry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cluster-grid, .drawer-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 540px) { .telemetry-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-box">
+      <div class="jinn-avatar" aria-hidden="true">🧞‍♂️</div>
+      <div>
+        <h1 class="brand-title">ALADDIN'S JINN v12.0</h1>
+        <div class="brand-sub">QUANTUM NEURAL ENGINE &amp; BACKGROUND HARVESTER</div>
+      </div>
+    </div>
+    <div class="header-telemetry">
+      <div class="telemetry-pill"><span class="dot-pulse"></span><span>IST: <span id="liveIstClock">--:--:--</span></span></div>
+      <div class="telemetry-pill day"><span>DAY: <span id="liveIstDay">MONDAY</span></span></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="telemetry-grid">
+      <div class="t-card">
+        <div class="t-card-top"><span>ASYNC WORKER</span><span class="dot-pulse green"></span></div>
+        <div class="t-card-value" id="workerStatusText">ONLINE &amp; HARVESTING</div>
+        <div class="t-card-foot">Non-blocking background thread</div>
+      </div>
+      <div class="t-card">
+        <div class="t-card-top"><span>DISCUSSIONS SCANNED</span></div>
+        <div class="t-card-value gold" id="discussionsCount">25,291</div>
+        <div class="t-card-foot">Public chat &amp; sentiment batches</div>
+      </div>
+      <div class="t-card">
+        <div class="t-card-top"><span>SQLITE AUDIT PERSISTENCE</span></div>
+        <div class="t-card-value cyan" id="recordsCount">624</div>
+        <div class="t-card-foot">Persistent ledger (WAL enabled)</div>
+      </div>
+      <div class="t-card">
+        <div class="t-card-top"><span>LAST SYNC TIME</span></div>
+        <div class="t-card-value time" id="lastSyncTime">--:--:--</div>
+        <button type="button" class="btn-deep-scan" id="runDeepScanBtn">RUN DEEP SCAN</button>
+      </div>
+    </section>
+
+    <section class="cluster-grid">
+      <div class="cluster-card">
+        <div class="cluster-head"><span class="cluster-title">🔥 RECURRING HOT JODI CLUSTER</span><span class="cluster-tag">Peak Recurrence</span></div>
+        <div class="chip-row" id="hotJodiChips"></div>
+        <div class="cluster-desc">Aggregated from historical repeat intervals and background public frequency.</div>
+      </div>
+      <div class="cluster-card">
+        <div class="cluster-head"><span class="cluster-title">❄️ COLD DORMANT JODI MATRIX</span><span class="cluster-tag">Dormant Cycle</span></div>
+        <div class="chip-row" id="coldJodiChips"></div>
+        <div class="cluster-desc">Numbers with high latency expected for theoretical mean-reversion anomalies.</div>
+      </div>
+    </section>
+
+    <div class="toolbar-actions">
+      <span class="toolbar-note">SQLITE WAL LEDGER · Strict Market Isolation · Pana Math Verified (sum mod 10)</span>
+      <div class="mini-btn-group">
+        <button type="button" class="mini-btn" id="toggleEntryBtn">+ ADD RESULT / CSV</button>
+        <a class="mini-btn" href="/api/report.md">EXPORT REPORT (.MD)</a>
+      </div>
+    </div>
+
+    <section class="drawer-panel" id="ingestionDrawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-family:var(--font-mono);color:var(--gold-bright);font-size:13px;">COMMIT NEW HISTORICAL DRAW TO SQLITE LEDGER</strong>
+        <button type="button" class="mini-btn" id="closeDrawerBtn">CLOSE [X]</button>
+      </div>
+      <div class="drawer-grid">
+        <label>Market Name
+          <select id="inMarket">
+            <option value="Kalyan">Kalyan</option>
+            <option value="Milan Day">Milan Day</option>
+            <option value="Milan Night">Milan Night</option>
+            <option value="Rajdhani Day">Rajdhani Day</option>
+            <option value="Rajdhani Night">Rajdhani Night</option>
+            <option value="Main Bazar">Main Bazar</option>
+          </select>
+        </label>
+        <label>Opening Date (IST)<input type="date" id="inDate" /></label>
+        <label>Open Pana (000–999)<input type="text" id="inOpenPana" maxlength="3" inputmode="numeric" placeholder="741" /></label>
+        <label>Close Pana (000–999)<input type="text" id="inClosePana" maxlength="3" inputmode="numeric" placeholder="840" /></label>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center;">
+        <button type="button" class="btn-deep-scan" style="width:auto;margin:0;" id="saveDrawBtn">SAVE TO SQLITE</button>
+        <label class="mini-btn" style="margin:0;cursor:pointer;">IMPORT CSV<input type="file" id="csvUploadInput" accept=".csv" style="display:none;" /></label>
+        <span id="drawerFeedback" style="font-family:var(--font-mono);font-size:11.5px;color:var(--emerald);"></span>
+      </div>
+    </section>
+
+    <div id="marketsContainer"></div>
+
+    <section class="terminal-card">
+      <div class="terminal-head">
+        <span class="terminal-title">&gt; ENCRYPTED WAR ROOM TTY TERMINAL</span>
+        <span class="terminal-ver">Root Access v12.0</span>
+      </div>
+      <div class="terminal-logs" id="terminalLogs"></div>
+      <form class="terminal-input-row" id="terminalForm">
+        <span class="prompt-label">operator@war-room:~$</span>
+        <input type="text" class="terminal-input" id="terminalInput" autocomplete="off" placeholder="try typing: help, scan, worker, analytics, audit, clear" />
+      </form>
+    </section>
+  </main>
+
+  <footer>ALADDIN'S JINN v12.0 · Developed by SHAIKH SHAHBAZ · FastAPI + SQLite WAL + Telegram Engine</footer>
+
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      let latestPayload = null;
+
+      function updateIstClock() {
+        const now = new Date();
+        $("liveIstClock").textContent = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+        }).format(now);
+        $("liveIstDay").textContent = new Intl.DateTimeFormat("en-US", {
+          timeZone: "Asia/Kolkata", weekday: "long"
+        }).format(now).toUpperCase();
+      }
+
+      function appendLog(text, cls = "") {
+        const logs = $("terminalLogs");
+        const div = document.createElement("div");
+        div.className = `log-line ${cls}`;
+        div.textContent = text;
+        logs.appendChild(div);
+        logs.scrollTop = logs.scrollHeight;
+      }
+
+      async function fetchDashboard(triggerScan = 0) {
+        if (triggerScan) appendLog("> Running Bayesian consensus query on market vectors...");
+        const resp = await fetch(`/api/dashboard?scan=${triggerScan}`);
+        const data = await resp.json();
+        latestPayload = data;
+
+        $("workerStatusText").textContent = data.status;
+        $("discussionsCount").textContent = Number(data.discussions_scanned).toLocaleString("en-US");
+        $("recordsCount").textContent = Number(data.sqlite_records).toLocaleString("en-US");
+        $("lastSyncTime").textContent = data.ist_time;
+
+        $("hotJodiChips").innerHTML = (data.hot_jodi_cluster || []).map((j) => `<span class="jodi-chip hot">${esc(j)}</span>`).join("");
+        $("coldJodiChips").innerHTML = (data.cold_dormant_matrix || []).map((j) => `<span class="jodi-chip cold">${esc(j)}</span>`).join("");
+
+        $("marketsContainer").innerHTML = (data.markets || []).map((m) => {
+          const rowsHtml = (m.signals || []).map((s) => `
+            <tr>
+              <td class="col-prio">${esc(s.priority)}</td>
+              <td class="col-jodi">${esc(s.jodi)}</td>
+              <td class="col-panna">${esc(s.panna)}</td>
+              <td class="col-matro">${esc(s.matro_panna)}</td>
+              <td class="col-weight">${esc(s.hist_weight)}</td>
+              <td class="col-sent">${esc(s.sentiment)}</td>
+              <td class="col-cartoon">${esc(s.pattern_decode)}</td>
+              <td class="col-prob">${esc(s.consensus_score)}</td>
+            </tr>
+          `).join("");
+
+          return `
+            <section class="market-card">
+              <div class="market-card-head">
+                <div>
+                  <h2 class="market-name">${esc(m.market)}</h2>
+                  <div class="market-sub">🔥 ${esc(m.mode)} · Quality Grade ${esc(m.quality.grade)} (${m.quality.completeness_pct}%) · Walk-Forward Top-3: ${m.walk_forward.hit_rate_pct}%</div>
+                </div>
+                <span class="badge-harvested">LIVE HARVESTED</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>PRIORITY</th><th>JODI</th><th>PANNA</th><th>MATRO PANNA</th>
+                      <th>10-YR HIST WEIGHT</th><th>DISCUSSION SENTIMENT</th><th>PATTERN DECODE</th><th>CONSENSUS SCORE</th>
+                    </tr>
+                  </thead>
+                  <tbody>${rowsHtml}</tbody>
+                </table>
+              </div>
+            </section>
+          `;
+        }).join("");
+
+        const dayTitle = data.ist_day.charAt(0) + data.ist_day.slice(1).toLowerCase();
+        appendLog(`> [SUCCESS]: Deep scan refreshed for ${dayTitle}. Telemetry active.`, "log-ok");
+      }
+
+      $("runDeepScanBtn").addEventListener("click", () => fetchDashboard(1));
+      $("toggleEntryBtn").addEventListener("click", () => $("ingestionDrawer").classList.toggle("open"));
+      $("closeDrawerBtn").addEventListener("click", () => $("ingestionDrawer").classList.remove("open"));
+
+      $("saveDrawBtn").addEventListener("click", async () => {
+        const payload = {
+          platform: $("inMarket").value,
+          date: $("inDate").value,
+          open_pana: $("inOpenPana").value.trim().padStart(3, "0"),
+          close_pana: $("inClosePana").value.trim().padStart(3, "0"),
+        };
+        const res = await fetch("/api/results", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          $("drawerFeedback").style.color = "#f87171";
+          $("drawerFeedback").textContent = data.detail || "Save failed.";
+          return;
+        }
+        $("drawerFeedback").style.color = "var(--emerald)";
+        $("drawerFeedback").textContent = `SAVED: ${data.market} (${data.date}) -> Jodi ${data.jodi}`;
+        await fetchDashboard(0);
+      });
+
+      $("csvUploadInput").addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const fd = new FormData();
+        fd.append("file", file);
+        const res = await fetch("/api/import/csv", { method: "POST", body: fd });
+        const data = await res.json();
+        $("drawerFeedback").textContent = `CSV Imported: +${data.inserted} added, ${data.skipped} skipped.`;
+        await fetchDashboard(0);
+      });
+
+      $("terminalForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const raw = $("terminalInput").value.trim();
+        $("terminalInput").value = "";
+        if (!raw) return;
+        appendLog(`operator@war-room:~$ ${raw}`, "log-info");
+        const cmd = raw.toLowerCase();
+        if (cmd === "help") appendLog("Commands: help | scan | worker | analytics | clear", "log-warn");
+        else if (cmd === "scan") await fetchDashboard(1);
+        else if (cmd === "worker") appendLog(`[WORKER]: SQLite WAL Ledger records: ${latestPayload?.raw_ledger_count ?? 0}`, "log-ok");
+        else if (cmd === "analytics" && latestPayload) appendLog(`[ANALYTICS]: Hot [${latestPayload.hot_jodi_cluster.join(", ")}] | Cold [${latestPayload.cold_dormant_matrix.join(", ")}]`, "log-info");
+        else if (cmd === "clear") $("terminalLogs").innerHTML = "";
+        else appendLog(`Unknown command '${raw}'. Type 'help'.`, "log-warn");
+      });
+
+      updateIstClock();
+      setInterval(updateIstClock, 1000);
+      fetchDashboard(0);
+    })();
+  </script>
+</body>
+</html>
