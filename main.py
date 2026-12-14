@@ -1,4 +1,4 @@
-"""TAAZA KHABAR v13.0 — Zero-Manual FastAPI Server + Background Auto-Sync + Smokey Jinn UI."""
+"""TAAZA KHABAR v17.0 — 6:00 AM IST Daily Cycle Lock + Live Serper Result Sync."""
 import asyncio
 import csv
 import io
@@ -18,6 +18,7 @@ from config import (
     AUTO_FEED_URL,
     AUTO_SYNC_INTERVAL_MIN,
     BASE_DIR,
+    SERPER_API_KEY,
     WEBHOOK_URL,
 )
 from engine import (
@@ -26,6 +27,7 @@ from engine import (
     init_db,
     parse_and_save_chart_text,
     save_draw,
+    sync_live_results_via_serper,
 )
 
 logging.basicConfig(
@@ -35,7 +37,6 @@ logging.basicConfig(
 logger = logging.getLogger("taaza_khabar")
 
 tg_app = create_telegram_app()
-SCAN_COUNTER = {"offset": 0}
 
 
 async def _run_feed_sync(feed_url: str, default_market: str = "") -> dict:
@@ -48,11 +49,16 @@ async def _run_feed_sync(feed_url: str, default_market: str = "") -> dict:
 
 async def _background_auto_sync_loop():
     while True:
+        if SERPER_API_KEY:
+            try:
+                await sync_live_results_via_serper()
+            except Exception as exc:
+                logger.warning("Serper live sync skipped: %s", exc)
         if AUTO_FEED_URL:
             try:
                 await _run_feed_sync(AUTO_FEED_URL, AUTO_FEED_DEFAULT_MARKET)
             except Exception as exc:
-                logger.warning("Auto-sync skipped: %s", exc)
+                logger.warning("Feed sync skipped: %s", exc)
         await asyncio.sleep(AUTO_SYNC_INTERVAL_MIN * 60)
 
 
@@ -77,7 +83,7 @@ async def lifespan(app: FastAPI):
         await tg_app.shutdown()
 
 
-app = FastAPI(title="TAAZA KHABAR v13.0", version="13.0.0", lifespan=lifespan)
+app = FastAPI(title="TAAZA KHABAR v17.0", version="17.0.0", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
 
@@ -104,10 +110,9 @@ def dashboard():
 
 
 @app.get("/api/dashboard")
-def get_dashboard(scan: int = 0):
-    if scan:
-        SCAN_COUNTER["offset"] += 1
-    return build_dashboard_payload(scan_offset=SCAN_COUNTER["offset"])
+def get_dashboard():
+    # Forecast numbers are locked per 6:00 AM IST cycle and never mutated on refresh
+    return build_dashboard_payload()
 
 
 @app.post("/api/results")
@@ -159,24 +164,24 @@ async def import_csv(file: UploadFile = File(...)):
 
 @app.get("/api/report.md")
 def export_markdown():
-    data = build_dashboard_payload(scan_offset=SCAN_COUNTER["offset"])
+    data = build_dashboard_payload()
     lines = [
-        "# TAAZA KHABAR — Market-Isolated Statistical Report",
-        f"- **Generated (IST):** {data['ist_day']} {data['ist_time']}",
-        f"- **Total Records:** {data['raw_ledger_count']}",
+        "# TAAZA KHABAR — 6:00 AM IST Locked Daily Signals & Verified Pass Ledger",
+        f"- **Active Cycle Date (IST):** {data['today_date_display']} ({data['ist_day']})",
+        f"- **Next Auto-Refresh:** {data['next_reset_ist']}",
         "",
     ]
     for m in data["markets"]:
-        q = m["quality"]
-        lines.append(f"## {m['market']} (Latest: {m['latest_result']} · Grade {q['grade']})")
-        lines.append(f"- **Top Jodis ({len(m['top_jodis'])}):** {', '.join(x['value'] for x in m['top_jodis'])}")
-        lines.append(f"- **Top Panas ({len(m['top_panas'])}):** {', '.join(x['value'] for x in m['top_panas'])}")
-        lines.append(f"- **Top Matro Panas ({len(m['top_matro_panas'])}):** {', '.join(x['value'] for x in m['top_matro_panas'])}")
+        lines.append(f"## {m['market']}")
+        lines.append(f"- **Top Jodis (10):** {', '.join(x['value'] for x in m['top_jodis'])}")
+        lines.append(f"- **Open Panas (6):** {', '.join(x['value'] for x in m['open_panas'])}")
+        lines.append(f"- **Close Panas (6):** {', '.join(x['value'] for x in m['close_panas'])}")
+        lines.append(f"- **Matro Panas (6):** {', '.join(x['value'] for x in m['top_matro_panas'])}")
         lines.append("")
     return Response(
         content="\n".join(lines),
         media_type="text/markdown; charset=utf-8",
-        headers={"Content-Disposition": 'attachment; filename="taaza_khabar_signals.md"'},
+        headers={"Content-Disposition": 'attachment; filename="taaza_khabar_daily_signals.md"'},
     )
 
 
