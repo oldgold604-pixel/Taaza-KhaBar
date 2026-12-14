@@ -2,230 +2,250 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#ff0099" />
-  <title>Taaza KhaBar — Live Results &amp; Automated Market Signals</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+  <meta name="theme-color" content="#7f1d1d" />
+  <title>Taaza KhaBar — Daily 6AM Locked Signals &amp; Live Pass Engine</title>
   <style>
     :root {
       --bg-peach: #ffcc99;
-      --bg-card: #ffd8b1;
-      --bg-highlight: #ffff00;
-      --pink: #ff0099;
-      --red-border: #e11d48;
+      --bg-card: #ffe0c2;
+      --bg-highlight: #fef08a;
+      --pink-bar: #db2777;
+      --red-border: #be123c;
       --maroon: #881337;
       --navy: #0f172a;
-      --purple-pill: #5b3cc4;
-      --purple-hover: #482ba6;
+      --purple-pill: #4f46e5;
+      --purple-hover: #3730a3;
       --green-time: #15803d;
-      --blue-btn: #0369a1;
-      --font-sans: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --blue-btn: #0284c7;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
 
-    * { box-sizing: border-box; }
-    body {
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
       margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
       background-color: var(--bg-peach);
       color: var(--navy);
       font-family: var(--font-sans);
-      line-height: 1.4;
-      padding: 10px 8px 68px;
-      overflow-x: hidden;
+      line-height: 1.42;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .container { max-width: 740px; margin: 0 auto; }
+    body { padding: 10px 10px 76px; }
+    .container { width: 100%; max-width: 720px; margin: 0 auto; }
 
-    /* 1. Animated Taaza KhaBar Top Name Patti */
+    /* Top Royal Maroon & Gold Patti */
     .logo-box {
       position: relative;
       overflow: hidden;
-      background: linear-gradient(120deg, #ffd8b1 0%, #ffe7cc 35%, #ffc799 70%, #ffd8b1 100%);
-      background-size: 200% 200%;
-      animation: gradientShift 5s ease infinite, borderGlowPulse 3s ease-in-out infinite;
-      border: 2.5px solid var(--red-border);
+      background: linear-gradient(135deg, #500724 0%, #881337 50%, #9f1239 100%);
+      border: 2px solid #f59e0b;
       border-radius: 14px;
-      padding: 14px 16px;
+      padding: 12px 14px 13px;
       text-align: center;
       margin-bottom: 10px;
-      box-shadow: 0 4px 14px rgba(225, 29, 72, 0.18);
+      box-shadow: 0 4px 14px rgba(136, 19, 55, 0.28);
     }
-    .logo-box::after {
+    .logo-box::before {
       content: "";
       position: absolute;
-      top: 0;
-      left: -75%;
-      width: 50%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
-      transform: skewX(-24deg);
-      animation: pattiShine 3.6s infinite;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 35%, rgba(254, 240, 138, 0.22) 50%, transparent 65%);
+      transform: translate3d(-100%, 0, 0);
+      animation: smoothSheen 4.5s ease-in-out infinite;
       pointer-events: none;
     }
-    @keyframes gradientShift {
-      0%, 100% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
+    @keyframes smoothSheen {
+      0%, 20% { transform: translate3d(-100%, 0, 0); }
+      75%, 100% { transform: translate3d(100%, 0, 0); }
     }
-    @keyframes borderGlowPulse {
-      0%, 100% { box-shadow: 0 3px 10px rgba(255, 0, 153, 0.16); }
-      50% { box-shadow: 0 4px 18px rgba(255, 0, 153, 0.36); }
+
+    .top-header-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
     }
-    @keyframes pattiShine {
-      0% { left: -75%; }
-      55%, 100% { left: 135%; }
+    .pass-history-btn {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #ffffff;
+      border: 1px solid #bbf7d0;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pass-count-pill {
+      background: #ffffff;
+      color: #15803d;
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+    .header-date-pill {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      color: #fef08a;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
     }
 
     .logo-title {
       margin: 0;
       display: inline-flex;
       align-items: baseline;
+      justify-content: center;
       gap: 6px;
       position: relative;
       z-index: 2;
-      animation: titleFloat 3.2s ease-in-out infinite;
-    }
-    @keyframes titleFloat {
-      0%, 100% { transform: translateY(0px) scale(1); }
-      50% { transform: translateY(-2px) scale(1.025); }
     }
     .logo-script {
-      color: var(--pink);
+      color: #fde047;
       font-style: italic;
       font-family: Georgia, 'Times New Roman', serif;
-      font-size: 36px;
+      font-size: 33px;
       font-weight: 900;
-      text-shadow: 1.5px 1.5px 0px rgba(255, 255, 255, 0.8), 2px 2px 6px rgba(255, 0, 153, 0.28);
     }
     .logo-domain {
-      color: #111827;
-      font-size: 30px;
+      color: #ffffff;
+      font-size: 28px;
       font-weight: 900;
-      letter-spacing: -0.4px;
-      text-shadow: 1px 1px 0px rgba(255, 255, 255, 0.7);
+      letter-spacing: -0.3px;
     }
     .ist-strip {
       position: relative;
       z-index: 2;
       margin-top: 4px;
-      font-size: 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    /* Allow Permissions & Sound Strip (Play Store Ready) */
+    .perm-bar {
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #78350f;
+    }
+    .allow-btn {
+      background: #0f766e;
+      color: #ffffff;
+      border: 0;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11.5px;
       font-weight: 800;
-      color: var(--maroon);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .allow-btn.granted {
+      background: #16a34a;
     }
 
-    .intro-text {
-      text-align: center;
-      font-size: 13px;
-      font-weight: 600;
-      color: #1e293b;
-      padding: 2px 10px 10px;
-      margin: 0;
-    }
-
-    /* 2. Jinn Patti with Realistic Animated Smoke Escaping Outside the Box */
-    .smoke-banner-wrapper {
-      position: relative;
-      margin-top: 14px;
-      margin-bottom: 14px;
-      overflow: visible; /* Allows smoke wisps to escape outside the patti */
-    }
+    /* Jinn Patti with Smooth Full-Banner Smoke Stream */
     .feature-strip {
       position: relative;
-      background: linear-gradient(135deg, #ffd8b1 0%, #ffcaa0 100%);
-      border: 2.5px solid var(--pink);
-      border-radius: 12px;
-      padding: 11px 14px;
+      overflow: hidden;
+      background: linear-gradient(120deg, #0f172a 0%, #1e1b4b 55%, #311042 100%);
+      border: 2px solid #f59e0b;
+      border-radius: 14px;
+      padding: 12px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      overflow: visible;
-      box-shadow: 0 4px 12px rgba(255, 0, 153, 0.16);
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.24);
     }
-    .jinn-box {
+    .jinn-angled-box {
       position: relative;
-      width: 58px;
-      height: 54px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #f59e0b, #dc2626);
-      color: #fff;
-      font-size: 28px;
+      width: 54px;
+      height: 50px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      border: 1.5px solid #fef08a;
       display: grid;
       place-items: center;
+      font-size: 27px;
       flex-shrink: 0;
       z-index: 3;
-      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.35);
-      animation: jinnHover 2.8s ease-in-out infinite;
+      transform: rotate(12deg);
     }
-    @keyframes jinnHover {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-3px) rotate(-3deg); }
-    }
-
-    /* Escaping Smoke Particles rising & drifting outside the patti border */
-    .smoke-emitter {
+    .full-smoke-stream {
       position: absolute;
-      left: 16px;
-      top: -6px;
-      width: 70px;
-      height: 60px;
+      inset: 0;
       pointer-events: none;
-      overflow: visible;
-      z-index: 10;
+      z-index: 2;
     }
-    .smoke-puff {
+    .smoke-wisp {
       position: absolute;
-      bottom: 8px;
-      left: 14px;
-      width: 28px;
-      height: 28px;
+      left: 48px;
+      top: 50%;
+      width: 48px;
+      height: 36px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.92) 0%, rgba(226, 232, 240, 0.58) 45%, rgba(255, 255, 255, 0) 75%);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.34) 0%, rgba(203, 213, 225, 0.16) 50%, transparent 75%);
       filter: blur(5px);
       opacity: 0;
-      animation: smokeEscape 3.8s ease-out infinite;
+      animation: smoothSmokeFlow 5s ease-out infinite;
     }
-    .smoke-puff.p1 { animation-delay: 0s; left: 10px; }
-    .smoke-puff.p2 { animation-delay: 0.95s; left: 24px; width: 34px; height: 34px; }
-    .smoke-puff.p3 { animation-delay: 1.9s; left: 16px; width: 30px; height: 30px; }
-    .smoke-puff.p4 { animation-delay: 2.85s; left: 28px; width: 36px; height: 36px; }
+    .smoke-wisp.w1 { animation-delay: 0s; margin-top: -18px; }
+    .smoke-wisp.w2 { animation-delay: 1.25s; margin-top: -24px; width: 58px; height: 42px; }
+    .smoke-wisp.w3 { animation-delay: 2.5s; margin-top: -12px; width: 52px; height: 38px; }
+    .smoke-wisp.w4 { animation-delay: 3.75s; margin-top: -22px; width: 62px; height: 44px; }
 
-    @keyframes smokeEscape {
-      0% {
-        transform: translate(0px, 6px) scale(0.55);
-        opacity: 0;
-      }
-      22% {
-        opacity: 0.88;
-      }
-      60% {
-        transform: translate(18px, -24px) scale(1.45);
-        opacity: 0.55;
-      }
-      100% {
-        transform: translate(38px, -54px) scale(2.25);
-        opacity: 0;
-      }
+    @keyframes smoothSmokeFlow {
+      0% { transform: translate3d(0px, 4px, 0) scale(0.6); opacity: 0; }
+      20% { opacity: 0.75; }
+      75% { transform: translate3d(180px, -10px, 0) scale(1.7); opacity: 0.35; }
+      100% { transform: translate3d(320px, -18px, 0) scale(2.1); opacity: 0; }
     }
 
     .feature-label {
       position: relative;
-      z-index: 2;
-      font-size: 16.5px;
-      font-weight: 900;
+      z-index: 3;
+      font-size: 14px;
+      font-weight: 800;
       font-style: italic;
-      color: #0f172a;
+      color: #fef08a;
       text-align: right;
       flex: 1;
     }
 
     .pink-bar {
-      background: var(--pink);
+      background: linear-gradient(90deg, #be185d, #db2777, #be185d);
       color: #ffffff;
       text-align: center;
-      font-size: 15.5px;
+      font-size: 14.5px;
       font-weight: 800;
       padding: 9px 12px;
       border-radius: 10px;
-      margin-bottom: 6px;
-      letter-spacing: 0.3px;
+      margin-bottom: 8px;
     }
 
     .lucky-card {
@@ -237,48 +257,60 @@
       margin-bottom: 12px;
       overflow: hidden;
     }
-    .lucky-col { padding: 12px 10px; text-align: center; }
+    .lucky-col { padding: 11px 8px; text-align: center; }
     .lucky-col:first-child { border-right: 1.5px solid var(--red-border); }
-    .lucky-title { font-size: 16px; font-weight: 900; font-style: italic; color: #1e1b4b; margin: 0 0 6px; }
-    .golden-digits { font-size: 22px; font-weight: 900; font-style: italic; color: #0f172a; letter-spacing: 1px; }
-    .final-ank-list { font-size: 12.5px; font-weight: 800; font-style: italic; color: #0f172a; line-height: 1.55; }
-
-    .live-banner {
-      background: var(--bg-card);
-      border: 2px solid var(--red-border);
-      border-radius: 12px;
-      padding: 9px 12px;
-      text-align: center;
-      margin-bottom: 10px;
-    }
-    .live-banner-text { font-size: 17px; font-weight: 900; color: var(--maroon); margin: 0; }
+    .lucky-title { font-size: 15px; font-weight: 900; font-style: italic; color: #1e1b4b; margin: 0 0 5px; }
+    .golden-digits { font-size: 21px; font-weight: 900; font-style: italic; color: #0f172a; letter-spacing: 1px; }
+    .final-ank-list { font-size: 12px; font-weight: 800; font-style: italic; color: #0f172a; line-height: 1.55; }
 
     .search-sync-bar {
       background: var(--bg-card);
       border: 2px solid var(--red-border);
       border-radius: 12px;
-      padding: 8px 10px;
+      padding: 8px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 10px;
+      width: 100%;
     }
     .search-input {
-      flex: 1; background: #ffffff; border: 1.5px solid #cbd5e1;
-      border-radius: 8px; padding: 8px 12px; font-size: 14px; color: #0f172a; outline: none;
+      flex: 1 1 auto;
+      min-width: 0;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      color: #0f172a;
+      outline: none;
     }
     .search-btn {
-      background: var(--purple-pill); color: #fff; border: 0;
-      border-radius: 8px; width: 40px; height: 36px; font-size: 16px; cursor: pointer;
+      flex: 0 0 38px;
+      background: var(--purple-pill);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      height: 36px;
+      font-size: 15px;
+      cursor: pointer;
     }
     .sync-badge {
-      background: #fff7ed; border: 1.5px solid #fdba74; border-radius: 20px;
-      padding: 6px 11px; font-size: 12px; font-weight: 700; color: #1e293b;
-      display: flex; align-items: center; gap: 5px; white-space: nowrap;
+      flex: 0 0 auto;
+      background: #fff7ed;
+      border: 1.5px solid #fdba74;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #1e293b;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
     }
     .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
 
-    /* Market Cards with Automatic 6-10 Jodis, 4-7 Panas & 4-6 Matro Panas */
     .market-list {
       border: 2px solid var(--red-border);
       border-radius: 12px;
@@ -288,43 +320,64 @@
     }
     .market-block {
       border-bottom: 2px solid var(--red-border);
-      padding: 12px 12px 14px;
+      padding: 12px 10px 14px;
     }
     .market-block:last-child { border-bottom: 0; }
     .market-block.highlight { background-color: var(--bg-highlight); }
 
     .market-top-row {
       display: grid;
-      grid-template-columns: 74px 1fr 74px;
+      grid-template-columns: 68px 1fr 68px;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       text-align: center;
     }
     .pill-btn {
-      background: var(--purple-pill); color: #ffffff; border: 0;
-      border-radius: 20px; padding: 7px 12px; font-size: 13px;
-      font-weight: 700; cursor: pointer; width: 100%;
+      background: var(--purple-pill);
+      color: #ffffff;
+      border: 0;
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
     }
-    .pill-btn:hover { background: var(--purple-hover); }
-    .m-title {
-      font-size: 18px; font-weight: 900; font-style: italic;
-      color: #0f172a; text-transform: uppercase; margin: 0 0 2px;
+    .m-title { font-size: 17.5px; font-weight: 900; font-style: italic; color: #0f172a; text-transform: uppercase; margin: 0 0 2px; }
+    .m-result { font-size: 19px; font-weight: 900; color: var(--maroon); margin: 0 0 3px; }
+    .m-date-tag {
+      display: inline-block; background: #fef3c7; border: 1px solid #f59e0b;
+      color: #78350f; border-radius: 6px; padding: 1px 8px; font-size: 11px; font-weight: 800; margin-bottom: 2px;
     }
-    .m-result { font-size: 19px; font-weight: 900; color: var(--maroon); margin: 0 0 2px; }
-    .m-time { font-size: 12px; font-weight: 800; color: var(--green-time); margin: 0; }
+    .m-date-tag.live { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .m-time { font-size: 11.5px; font-weight: 800; color: var(--green-time); margin: 0; }
 
     .signal-panel {
       margin-top: 10px;
-      background: rgba(255, 255, 255, 0.84);
+      background: rgba(255, 255, 255, 0.92);
       border: 1.5px solid #fb7185;
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: 9px 10px;
       text-align: left;
     }
-    .sig-group { margin-bottom: 7px; }
+    .sig-header-date {
+      font-size: 11px;
+      font-weight: 800;
+      color: #1e1b4b;
+      background: #fde68a;
+      padding: 4px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .sig-group { margin-bottom: 8px; }
     .sig-group:last-child { margin-bottom: 0; }
     .sig-label {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 900;
       color: var(--maroon);
       text-transform: uppercase;
@@ -337,75 +390,109 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 3px 8px;
+      padding: 4px 8px;
       border-radius: 6px;
       font-size: 12.5px;
-      font-weight: 900;
+      font-weight: 800;
     }
     .num-chip.jodi { background: #ffe4e6; border: 1px solid #f43f5e; color: #881337; }
-    .num-chip.pana { background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; }
+    .num-chip.open-pana { background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; }
+    .num-chip.close-pana { background: #e0f2fe; border: 1px solid #0284c7; color: #0c4a6e; }
     .num-chip.matro { background: #ede9fe; border: 1px solid #7c3aed; color: #4c1d95; }
     .chip-pct { font-size: 10px; font-weight: 700; opacity: 0.85; }
 
+    .num-chip.passed {
+      background: #dcfce7 !important;
+      border: 2px solid #16a34a !important;
+      color: #14532d !important;
+      box-shadow: 0 0 6px rgba(22, 163, 74, 0.3);
+    }
+    .pass-badge {
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .status-banner {
+      background: #fff7ed; border: 1.5px solid #fb923c; color: #9a3412;
+      border-radius: 10px; padding: 12px; text-align: center; font-size: 13px; font-weight: 700;
+    }
+
+    /* Modals */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.68);
-      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60;
+      display: none; align-items: center; justify-content: center; padding: 12px; z-index: 60;
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
       background: #fff7ed; border: 2.5px solid var(--red-border); border-radius: 14px;
-      width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto; padding: 16px;
+      width: 100%; max-width: 540px; max-height: 86vh; overflow-y: auto; padding: 14px;
     }
     .modal-head {
-      background: var(--pink); color: #fff; padding: 10px 14px; border-radius: 8px;
-      display: flex; justify-content: space-between; align-items: center; font-weight: 800; margin-bottom: 12px;
+      background: var(--pink-bar); color: #fff; padding: 10px 12px; border-radius: 8px;
+      display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 14px; margin-bottom: 10px;
     }
+    .modal-head.green { background: #15803d; }
     .modal-close {
-      background: #fff; color: var(--pink); border: 0; border-radius: 6px; padding: 4px 10px; font-weight: 900; cursor: pointer;
+      background: #fff; color: #0f172a; border: 0; border-radius: 6px; padding: 4px 10px; font-weight: 900; cursor: pointer;
     }
-    .chart-table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: center; background: #fff; }
-    .chart-table th { background: var(--bg-peach); color: #0f172a; padding: 8px; border: 1px solid var(--red-border); }
-    .chart-table td { padding: 8px; border: 1px solid #fdba74; font-weight: 800; color: var(--maroon); }
+    .chart-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: center; background: #fff; }
+    .chart-table th { background: var(--bg-peach); color: #0f172a; padding: 8px 6px; border: 1px solid var(--red-border); }
+    .chart-table td { padding: 8px 6px; border: 1px solid #fdba74; font-weight: 800; color: #0f172a; }
+    .pass-tag-pill {
+      display: inline-block; background: #dcfce7; border: 1px solid #16a34a;
+      color: #14532d; border-radius: 5px; padding: 2px 6px; margin: 2px; font-size: 11px; font-weight: 900;
+    }
 
     .floating-refresh {
       position: fixed; right: 14px; bottom: 16px; background: var(--blue-btn);
-      color: #ffffff; border: 1.5px solid #e0f2fe; border-radius: 8px;
-      padding: 9px 16px; font-size: 14px; font-weight: 800; cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.28); z-index: 50;
+      color: #ffffff; border: 1.5px solid #e0f2fe; border-radius: 999px;
+      padding: 9px 18px; font-size: 13.5px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28); z-index: 50;
     }
     footer { text-align: center; font-size: 11.5px; font-weight: 700; color: #475569; margin-top: 14px; }
   </style>
 </head>
 <body>
   <div class="container">
-    <!-- Animated Taaza KhaBar Top Name Patti -->
+    <!-- Top Royal Maroon & Gold Patti -->
     <div class="logo-box">
+      <div class="top-header-row">
+        <button type="button" class="pass-history-btn" id="openPassModalBtn">
+          <span>✅ Pass Predictions</span>
+          <span class="pass-count-pill" id="passCountPill">0</span>
+        </button>
+        <span class="header-date-pill" id="headerDateBadge">14 Dec 2026</span>
+      </div>
       <h1 class="logo-title">
         <span class="logo-script">Taaza</span>
         <span class="logo-domain">KhaBar</span>
       </h1>
-      <div class="ist-strip">IST: <span id="istClock">--:--:--</span> · <span id="istDay">MONDAY</span> · Automated Statistical Matrix</div>
+      <div class="ist-strip">IST: <span id="istClock">--:--:--</span> · <span id="istDay">MONDAY</span> · Resets Daily at 06:00 AM IST</div>
     </div>
 
-    <p class="intro-text">
-      Taaza KhaBar automatically analyzes isolated market charts (Kalyan, Milan, Rajdhani, Main Bazar) using Pana-to-Jodi math (sum mod 10), weekday frequency lift, and recency weighting to generate daily Top 6–10 Jodis, Top 4–7 Panas, and Top 4–6 Matro Panas.
-    </p>
+    <!-- Play-Store Ready Allow Sound & Notification Permission Bar -->
+    <div class="perm-bar" id="permBar">
+      <span>🔔 Alerts &amp; Sound: <strong id="permStatusText">Tap Allow for Chime &amp; Pass Tone</strong></span>
+      <button type="button" class="allow-btn" id="allowAllBtn">Allow All</button>
+    </div>
 
-    <!-- Jinn Patti with Realistic Animated Smoke Escaping Outside -->
-    <div class="smoke-banner-wrapper">
-      <div class="feature-strip">
-        <div class="jinn-box" aria-hidden="true">🧞‍♂️</div>
-        <div class="smoke-emitter" aria-hidden="true">
-          <span class="smoke-puff p1"></span>
-          <span class="smoke-puff p2"></span>
-          <span class="smoke-puff p3"></span>
-          <span class="smoke-puff p4"></span>
-        </div>
-        <div class="feature-label">Latest Historical &amp; Automated Market Signals</div>
+    <!-- Jinn Patti with Smooth Full-Banner Smoke Stream -->
+    <div class="feature-strip">
+      <div class="jinn-angled-box" aria-hidden="true">🧞‍♂️</div>
+      <div class="full-smoke-stream" aria-hidden="true">
+        <span class="smoke-wisp w1"></span>
+        <span class="smoke-wisp w2"></span>
+        <span class="smoke-wisp w3"></span>
+        <span class="smoke-wisp w4"></span>
       </div>
+      <div class="feature-label">10Y·5Y·Monthly·Weekly Engine · Locked Until 6 AM IST</div>
     </div>
 
-    <div class="pink-bar">Today Statistical Ank Summary</div>
+    <div class="pink-bar">Daily Locked Statistical Summary (<span id="summaryDateSpan">14 Dec 2026</span>)</div>
     <div class="lucky-card">
       <div class="lucky-col">
         <div class="lucky-title">Golden Ank</div>
@@ -413,35 +500,32 @@
       </div>
       <div class="lucky-col">
         <div class="lucky-title">Final Ank</div>
-        <div class="final-ank-list" id="finalAnkList">Loading markets…</div>
+        <div class="final-ank-list" id="finalAnkList">Connecting to server…</div>
       </div>
-    </div>
-
-    <div class="pink-bar">Live Market Results &amp; Auto Signals</div>
-    <div class="live-banner">
-      <p class="live-banner-text">Sabse Pehle Sabse Tez Live Records</p>
     </div>
 
     <div class="search-sync-bar">
-      <input type="text" class="search-input" id="marketSearchInput" placeholder="Search market (e.g. Kalyan, Milan, Rajdhani)…" />
+      <input type="text" class="search-input" id="marketSearchInput" placeholder="Search market (Kalyan, Milan…)" />
       <button type="button" class="search-btn" id="searchBtn" title="Search">🔍</button>
       <div class="sync-badge">
         <span class="sync-dot"></span>
-        <span>Auto Sync: <strong id="syncAgeLabel">0s</strong></span>
+        <span>Sync: <strong id="syncAgeLabel">0s</strong></span>
       </div>
     </div>
 
-    <div class="pink-bar">Automated Signals by Market</div>
-    <div class="market-list" id="marketListContainer"></div>
+    <div class="pink-bar">Locked Daily Signals (Next Reset: <span id="nextResetLabel">06:00 AM IST</span>)</div>
+    <div id="marketListContainer">
+      <div class="status-banner">Loading locked 6:00 AM IST market signals…</div>
+    </div>
 
     <footer>
-      Taaza KhaBar · Developed by SHAIKH SHAHBAZ · Automated Statistical Ranking Engine
+      Taaza KhaBar · Developed by SHAIKH SHAHBAZ · 6:00 AM IST Locked Cycle &amp; Live Pass Engine
     </footer>
   </div>
 
   <button type="button" class="floating-refresh" id="floatingRefreshBtn">Refresh</button>
 
-  <!-- Jodi / Panel Chart Breakdown Modal -->
+  <!-- Modal 1: Jodi / Panel Chart Modal -->
   <div class="modal-backdrop" id="chartModal">
     <div class="modal-card">
       <div class="modal-head">
@@ -452,13 +536,82 @@
     </div>
   </div>
 
+  <!-- Modal 2: Verified Live Pass Predictions History Ledger -->
+  <div class="modal-backdrop" id="passModal">
+    <div class="modal-card">
+      <div class="modal-head green">
+        <span>✅ Live-Verified Pass Predictions (Date-Wise)</span>
+        <button type="button" class="modal-close" id="closePassModal">X</button>
+      </div>
+      <div id="passModalBody"></div>
+    </div>
+  </div>
+
   <script>
     (function () {
       let dashboardData = null;
       let lastSyncTimestamp = Date.now();
+      let soundEnabled = false;
+      let prevBatchKey = "";
+      let prevPassCount = 0;
 
       const $ = (id) => document.getElementById(id);
       const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+      // Pleasant Web Audio API chimes (no external MP3 file needed)
+      function playTone(freq, duration, delay = 0, type = "sine", gainVal = 0.14) {
+        if (!soundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(gainVal, ctx.currentTime + delay + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + delay);
+          osc.stop(ctx.currentTime + delay + duration + 0.02);
+        } catch (_) {}
+      }
+
+      // Attractive multi-note chime when daily numbers are generated
+      function playNewSignalsChime() {
+        playTone(587.33, 0.18, 0.00, "triangle", 0.15); // D5
+        playTone(783.99, 0.20, 0.14, "triangle", 0.15); // G5
+        playTone(987.77, 0.28, 0.28, "sine", 0.16);     // B5
+      }
+
+      // Bright uplifting celebration chord when a number PASSES
+      function playPassCelebrationSound() {
+        playTone(523.25, 0.18, 0.00, "sine", 0.16); // C5
+        playTone(659.25, 0.18, 0.12, "sine", 0.16); // E5
+        playTone(783.99, 0.20, 0.24, "sine", 0.17); // G5
+        playTone(1046.50, 0.36, 0.36, "triangle", 0.18); // C6
+      }
+
+      async function requestAllowAllPermissions() {
+        soundEnabled = true;
+        localStorage.setItem("tk_sound_allowed", "1");
+        if ("Notification" in window && Notification.permission === "default") {
+          try {
+            await Notification.requestPermission();
+          } catch (_) {}
+        }
+        $("allowAllBtn").textContent = "✔ Allowed";
+        $("allowAllBtn").classList.add("granted");
+        $("permStatusText").textContent = "Chime & Pass Alerts Active";
+        playNewSignalsChime();
+      }
+
+      function getFallbackIstDate() {
+        return new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric"
+        }).format(new Date());
+      }
 
       function updateTimers() {
         const now = new Date();
@@ -473,8 +626,34 @@
         $("syncAgeLabel").textContent = `${diffSec}s`;
       }
 
+      function renderChip(item, cls) {
+        const passHtml = item.passed ? `<span class="pass-badge">✔ PASS</span>` : `<span class="chip-pct">${item.score_pct}%</span>`;
+        return `<span class="num-chip ${cls} ${item.passed ? "passed" : ""}">${esc(item.value)} ${passHtml}</span>`;
+      }
+
       function renderMarkets() {
         if (!dashboardData) return;
+
+        const displayDate = dashboardData.today_date_display || getFallbackIstDate();
+        $("headerDateBadge").textContent = `📅 ${displayDate}`;
+        $("summaryDateSpan").textContent = displayDate;
+        if (dashboardData.next_reset_ist) {
+          $("nextResetLabel").textContent = dashboardData.next_reset_ist;
+        }
+
+        const passList = dashboardData.pass_history || [];
+        $("passCountPill").textContent = passList.length;
+
+        const batchKey = `${displayDate}:${(dashboardData.markets || []).map((m) => (m.top_jodis || [])[0]?.value || "").join(",")}`;
+        if (prevBatchKey && prevBatchKey !== batchKey) {
+          playNewSignalsChime();
+        }
+        prevBatchKey = batchKey;
+
+        if (passList.length > prevPassCount) {
+          playPassCelebrationSound();
+        }
+        prevPassCount = passList.length;
 
         const query = $("marketSearchInput").value.trim().toLowerCase();
         const markets = (dashboardData.markets || []).filter((m) =>
@@ -496,17 +675,17 @@
         });
         $("finalAnkList").innerHTML = finalLines.join("<br/>");
 
-        $("marketListContainer").innerHTML = markets.map((m, idx) => {
+        if (!markets.length) {
+          $("marketListContainer").innerHTML = `<div class="status-banner">No matching markets found.</div>`;
+          return;
+        }
+
+        $("marketListContainer").innerHTML = `<div class="market-list">` + markets.map((m, idx) => {
           const isHighlight = idx === 0;
-          const jChips = (m.top_jodis || []).map((x) =>
-            `<span class="num-chip jodi">${esc(x.value)} <span class="chip-pct">${x.score_pct}%</span></span>`
-          ).join("");
-          const pChips = (m.top_panas || []).map((x) =>
-            `<span class="num-chip pana">${esc(x.value)} <span class="chip-pct">${x.score_pct}%</span></span>`
-          ).join("");
-          const mpChips = (m.top_matro_panas || []).map((x) =>
-            `<span class="num-chip matro">${esc(x.value)} <span class="chip-pct">${x.score_pct}%</span></span>`
-          ).join("");
+          const jChips = (m.top_jodis || []).map((x) => renderChip(x, "jodi")).join("");
+          const opChips = (m.open_panas || []).map((x) => renderChip(x, "open-pana")).join("");
+          const cpChips = (m.close_panas || []).map((x) => renderChip(x, "close-pana")).join("");
+          const mpChips = (m.top_matro_panas || []).map((x) => renderChip(x, "matro")).join("");
 
           return `
             <div class="market-block ${isHighlight ? "highlight" : ""}">
@@ -515,35 +694,54 @@
                 <div>
                   <div class="m-title">${esc(m.market)}</div>
                   <div class="m-result">${esc(m.latest_result)}</div>
+                  <div class="m-date-tag ${m.result_is_live_today ? "live" : ""}">${esc(m.latest_date_display)}</div>
                   <div class="m-time">${esc(m.time_window)}</div>
                 </div>
                 <div><button type="button" class="pill-btn" data-chart-type="Panel" data-market="${esc(m.market)}">Panel</button></div>
               </div>
               <div class="signal-panel">
+                <div class="sig-header-date">
+                  <span>📅 Cycle: ${esc(m.forecast_date_display)} (Locked to 6 AM IST)</span>
+                  <span>${m.result_is_live_today ? "✔ Live Verified" : "⏳ Awaiting Live"}</span>
+                </div>
                 <div class="sig-group">
-                  <div class="sig-label"><span>Top Jodis (${m.top_jodis.length} Signals)</span><span>Grade ${esc(m.quality.grade)}</span></div>
+                  <div class="sig-label"><span>Top Jodis (${m.top_jodis.length})</span><span>10Y·5Y·Monthly·Weekly</span></div>
                   <div class="badge-row">${jChips}</div>
                 </div>
                 <div class="sig-group">
-                  <div class="sig-label"><span>Top Panas (${m.top_panas.length} Signals)</span><span>Weekday + Recency</span></div>
-                  <div class="badge-row">${pChips}</div>
+                  <div class="sig-label"><span>Open Panas (${m.open_panas.length})</span><span>High Confidence</span></div>
+                  <div class="badge-row">${opChips}</div>
                 </div>
                 <div class="sig-group">
-                  <div class="sig-label"><span>Top Matro Panas (${m.top_matro_panas.length} Signals)</span><span>Pana-Jodi Lift</span></div>
+                  <div class="sig-label"><span>Close Panas (${m.close_panas.length})</span><span>High Confidence</span></div>
+                  <div class="badge-row">${cpChips}</div>
+                </div>
+                <div class="sig-group">
+                  <div class="sig-label"><span>Matro Panas (${m.top_matro_panas.length})</span><span>Pana-Jodi Pairs</span></div>
                   <div class="badge-row">${mpChips}</div>
                 </div>
               </div>
             </div>
           `;
-        }).join("");
+        }).join("") + `</div>`;
       }
 
-      async function loadDashboard(scan = 0) {
-        const resp = await fetch(`/api/dashboard?scan=${scan}`);
-        dashboardData = await resp.json();
-        lastSyncTimestamp = Date.now();
-        updateTimers();
-        renderMarkets();
+      async function loadDashboard() {
+        try {
+          const resp = await fetch("/api/dashboard");
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          dashboardData = await resp.json();
+          lastSyncTimestamp = Date.now();
+          updateTimers();
+          renderMarkets();
+        } catch (_) {
+          $("finalAnkList").textContent = "Connecting…";
+          $("marketListContainer").innerHTML = `
+            <div class="status-banner">
+              Live server connection pending. Open <strong>https://taaza-khabar-2.onrender.com</strong> in Chrome.
+            </div>
+          `;
+        }
       }
 
       $("marketListContainer").addEventListener("click", (e) => {
@@ -552,13 +750,13 @@
         const type = btn.getAttribute("data-chart-type");
         const marketName = btn.getAttribute("data-market");
         const mObj = (dashboardData.markets || []).find((x) => x.market === marketName);
-        $("chartModalTitle").textContent = `${marketName.toUpperCase()} — ${type} Ranked Breakdown`;
+        $("chartModalTitle").textContent = `${marketName.toUpperCase()} — ${type} (${mObj?.forecast_date_display || ""})`;
 
-        const list = type === "Jodi" ? (mObj?.top_jodis || []) : (mObj?.top_panas || []);
+        const list = type === "Jodi" ? (mObj?.top_jodis || []) : (mObj?.open_panas || []);
         const rows = list.map((item, i) => `
           <tr>
             <td>#${i + 1}</td>
-            <td>${esc(item.value)}</td>
+            <td>${esc(item.value)} ${item.passed ? "✅ PASS" : ""}</td>
             <td>${item.count}x</td>
             <td>${item.score_pct}%</td>
           </tr>
@@ -572,14 +770,50 @@
         $("chartModal").classList.add("open");
       });
 
+      $("openPassModalBtn").addEventListener("click", () => {
+        if (!dashboardData) return;
+        const events = dashboardData.pass_history || [];
+        if (!events.length) {
+          $("passModalBody").innerHTML = `<p style="text-align:center;font-weight:700;color:#475569;">No live PASS hits verified yet. When today's live result matches any of our locked numbers, it appears here with the date.</p>`;
+        } else {
+          const rows = events.map((ev) => `
+            <tr>
+              <td>${esc(ev.date_display)}</td>
+              <td>${esc(ev.market)}</td>
+              <td style="color:#881337;">${esc(ev.result)}</td>
+              <td>${(ev.passed_tags || []).map((t) => `<span class="pass-tag-pill">✔ ${esc(t)}</span>`).join(" ")}</td>
+            </tr>
+          `).join("");
+          $("passModalBody").innerHTML = `
+            <table class="chart-table">
+              <thead><tr><th>Date</th><th>Market</th><th>Live Result</th><th>Passed Numbers</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          `;
+        }
+        $("passModal").classList.add("open");
+      });
+
+      $("allowAllBtn").addEventListener("click", requestAllowAllPermissions);
       $("closeChartModal").addEventListener("click", () => $("chartModal").classList.remove("open"));
+      $("closePassModal").addEventListener("click", () => $("passModal").classList.remove("open"));
       $("marketSearchInput").addEventListener("input", renderMarkets);
       $("searchBtn").addEventListener("click", renderMarkets);
-      $("floatingRefreshBtn").addEventListener("click", () => loadDashboard(1));
+      $("floatingRefreshBtn").addEventListener("click", loadDashboard);
 
+      if (localStorage.getItem("tk_sound_allowed") === "1") {
+        soundEnabled = true;
+        $("allowAllBtn").textContent = "✔ Allowed";
+        $("allowAllBtn").classList.add("granted");
+        $("permStatusText").textContent = "Chime & Pass Alerts Active";
+      }
+
+      const initialDate = getFallbackIstDate();
+      $("headerDateBadge").textContent = `📅 ${initialDate}`;
+      $("summaryDateSpan").textContent = initialDate;
       updateTimers();
       setInterval(updateTimers, 1000);
-      loadDashboard(0);
+      loadDashboard();
     })();
   </script>
 </body>
