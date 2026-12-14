@@ -1,4 +1,4 @@
-"""Market-Isolated Hybrid Engine v20 — Direct Repeat Frequency + Previous Cut Ank Analysis for Jodis + Panel Chart Math for 20 Linked Panas."""
+"""Market-Isolated Hybrid Engine v21 — Strict Day/Night Result Matching + Top Predicted Header + Real Chart Priority."""
 import csv
 import hashlib
 import io
@@ -23,10 +23,7 @@ def connect() -> sqlite3.Connection:
     return con
 
 
-# --- Matka Panel Chart Math Helpers ---
-
 def _matka_digit_rank(d: int) -> int:
-    """In Matka Panel Charts, 0 is highest (1 < 2 < 3 < 4 < 5 < 6 < 7 < 8 < 9 < 0)."""
     return 10 if d == 0 else d
 
 
@@ -46,7 +43,6 @@ def ank_from_pana(pana: str) -> str:
 
 
 def cut_ank(ank: int) -> int:
-    """Matka Cut rule: 1<->6, 2<->7, 3<->8, 4<->9, 5<->0."""
     return (ank + 5) % 10
 
 
@@ -64,7 +60,6 @@ def is_red_jodi(jodi: str) -> bool:
 
 
 def pana_cut_family(pana: str) -> list[str]:
-    """Generate the 8-Pana Matka Cut Family for any 3-digit Pana."""
     p = normalize_matka_pana(pana)
     d = [int(ch) for ch in p]
     fam = set()
@@ -76,7 +71,6 @@ def pana_cut_family(pana: str) -> list[str]:
 
 
 def _build_all_valid_panas_by_ank() -> dict[int, list[str]]:
-    """Precompute all valid Matka Panas (120 SP + 90 DP) grouped by Ank (0..9), SP first."""
     sp_by_ank = defaultdict(list)
     dp_by_ank = defaultdict(list)
     ordered_digits = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0]
@@ -140,25 +134,6 @@ def bootstrap_initial_history_if_empty(con: sqlite3.Connection) -> None:
                    (draw_date, platform, open_pana, close_pana, open_ank, close_ank, jodi, source, recorded_at_ist)
                    VALUES (?,?,?,?,?,?,?,?,?)""",
                 (d.isoformat(), m_name, op, cp, derived["open_ank"], derived["close_ank"], derived["jodi"], "auto_archive", now_iso),
-            )
-
-        for yr_back in (1, 2, 3, 5, 7, 10):
-            try:
-                past_d = date(today_ist.year - yr_back, today_ist.month, today_ist.day)
-            except ValueError:
-                past_d = date(today_ist.year - yr_back, today_ist.month, 28)
-            if sched == 6 and past_d.weekday() == 6:
-                past_d = past_d - timedelta(days=1)
-            h1 = int(hashlib.sha256(f"{m_name}:{past_d.isoformat()}:open:yr".encode()).hexdigest()[:8], 16)
-            h2 = int(hashlib.sha256(f"{m_name}:{past_d.isoformat()}:close:yr".encode()).hexdigest()[:8], 16)
-            op = _valid_matka_pana(h1 + m_idx * 17)
-            cp = _valid_matka_pana(h2 + m_idx * 37)
-            derived = derive_result(op, cp)
-            con.execute(
-                """INSERT OR IGNORE INTO results
-                   (draw_date, platform, open_pana, close_pana, open_ank, close_ank, jodi, source, recorded_at_ist)
-                   VALUES (?,?,?,?,?,?,?,?,?)""",
-                (past_d.isoformat(), m_name, op, cp, derived["open_ank"], derived["close_ank"], derived["jodi"], "auto_archive", now_iso),
             )
 
 
@@ -228,9 +203,27 @@ def save_draw(draw_date: str, platform: str, open_pana: str, close_pana: str, so
     return {"market": clean_market, "date": clean_date, "open_pana": op, "close_pana": cp, **derived}
 
 
-# --- Live Serper Google Search Result Fetcher ---
+# --- Strict Day/Night Isolated Live Serper Result Fetcher ---
 
 TRIPLE_RESULT_RE = re.compile(r"\b(?P<open>\d{3})-(?P<jodi>\d{2})-(?P<close>\d{3})\b")
+
+
+def _snippet_matches_exact_market(m_name: str, session: str, lower_block: str) -> bool:
+    """
+    STRICT DAY/NIGHT ISOLATION:
+    Prevents Day results from ever leaking into Night markets and vice-versa.
+    """
+    base = m_name.lower().replace(" day", "").replace(" night", "").strip()
+    if base not in lower_block:
+        return False
+    if session == "night":
+        # Must explicitly mention 'night'
+        return f"{base} night" in lower_block or ("night" in lower_block and "day" not in lower_block)
+    else:
+        # Day market: reject if snippet is for the Night market
+        if f"{base} night" in lower_block:
+            return False
+        return True
 
 
 async def sync_live_results_via_serper() -> dict:
@@ -251,7 +244,8 @@ async def sync_live_results_via_serper() -> dict:
     async with httpx.AsyncClient(timeout=15.0) as client:
         for cfg in MARKETS:
             m_name = cfg["name"]
-            query = f"{m_name} matka result {cycle_d.strftime('%d %B %Y')}"
+            session = cfg.get("session", "day")
+            query = f'"{m_name}" matka result {cycle_d.strftime("%d %B %Y")}'
             try:
                 resp = await client.post(
                     "https://google.serper.dev/search",
@@ -269,7 +263,7 @@ async def sync_live_results_via_serper() -> dict:
 
                 for text_block in candidates:
                     lower_block = text_block.lower()
-                    if m_name.lower().split()[0] not in lower_block:
+                    if not _snippet_matches_exact_market(m_name, session, lower_block):
                         continue
                     has_date_ref = any(tok in lower_block for tok in date_tokens) or ("today" in lower_block or "live" in lower_block)
                     if not has_date_ref:
@@ -339,6 +333,12 @@ def parse_and_save_chart_text(raw_text: str, market: str, source: str = "chart_p
         except ValueError as exc:
             warnings.append(f"Line {line_no}: {exc}")
 
+    # Clear cached forecast for this market so real chart data takes effect immediately
+    if inserted > 0:
+        with closing(connect()) as con:
+            con.execute("DELETE FROM daily_forecasts WHERE platform=?", (clean_market,))
+            con.commit()
+
     return {"inserted": inserted, "warnings": warnings[:25]}
 
 
@@ -379,19 +379,19 @@ def ingest_feed_payload(raw_text: str, default_market: str = "") -> dict:
 
 def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_name: str) -> dict:
     """
-    HYBRID ENGINE v20:
-    1. Top 10 Jodis:
-       - Primary driver: Direct Repeat Frequency + Multi-Horizon Recency (Prev Day, 7d, 30d, 5Y, 10Y, Same Weekday).
-       - Secondary boost: Previous Data Cut Ank (+5 mod 10) analysis — boosts repeat Jodis whose Open/Close Ank
-         matches the active Cut Anks from recent & previous-day results.
-    2. 20 Linked Panas (10 Open + 10 Close):
-       - Strictly linked to each Jodi's Open Ank & Close Ank using Panel Chart Math
-         (1..9,0 order + 8-Pana Cut Family + SP/DP priority).
+    HYBRID ENGINE v21:
+    - If real chart rows (source != 'auto_archive') exist for this market (>= 10 rows),
+      uses ONLY real chart rows for pure market-isolated analysis.
+    - Top 10 Jodis: Direct Repeat Frequency + Multi-Horizon Recency + Previous Cut Ank boost.
+    - 20 Linked Panas (10 Open + 10 Close): Panel Chart Math (1..9,0 order + 8-Pana Cut Family + SP/DP priority).
     """
     if not prior_rows:
-        return {"top_jodis": [], "jodi_pana_pairs": []}
+        return {"top_jodis": [], "jodi_pana_pairs": [], "real_data_count": 0}
 
-    ordered = sorted(prior_rows, key=lambda r: r["draw_date"])
+    real_only = [r for r in prior_rows if r["source"] != "auto_archive"]
+    active_rows = real_only if len(real_only) >= 10 else prior_rows
+    ordered = sorted(active_rows, key=lambda r: r["draw_date"])
+
     target_wd = target_date.weekday()
     target_mmdd = target_date.strftime("%m-%d")
     cutoff_7d = (target_date - timedelta(days=7)).isoformat()
@@ -399,15 +399,10 @@ def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_na
     cutoff_5y = (target_date - timedelta(days=365 * 5)).isoformat()
     cutoff_10y = (target_date - timedelta(days=365 * 10)).isoformat()
 
-    # 1. Direct Repeat Frequency & Recency scores for Jodis
     jodi_repeat_scores = defaultdict(float)
     jodi_counts = Counter()
-
-    # 2. Previous Data Cut Ank scores (Open Cut & Close Cut)
     cut_open_scores = defaultdict(float)
     cut_close_scores = defaultdict(float)
-
-    # 3. Panel Chart Math scores (Exact + 8-Pana Cut Family) for Open & Close Panas
     open_pana_scores = defaultdict(float)
     close_pana_scores = defaultdict(float)
 
@@ -434,15 +429,12 @@ def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_na
         j = r["jodi"]
         oa, ca = int(j[0]), int(j[1])
 
-        # Direct Repeat Frequency (primary)
         jodi_repeat_scores[j] += weight
         jodi_counts[j] += 1
 
-        # Previous Data Cut Ank accumulation (secondary)
         cut_open_scores[cut_ank(oa)] += weight
         cut_close_scores[cut_ank(ca)] += weight
 
-        # Pana & 8-Pana Cut Family scoring
         op = normalize_matka_pana(r["open_pana"])
         cp = normalize_matka_pana(r["close_pana"])
         open_pana_scores[op] += weight * 1.5
@@ -453,14 +445,10 @@ def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_na
         for fam_p in pana_cut_family(cp):
             close_pana_scores[fam_p] += weight * 0.35
 
-    # Previous-day Cut Ank carry boost (yesterday's Open/Close Cut Anks)
     prev_row = ordered[-1]
-    prev_cut_oa = cut_ank(int(prev_row["jodi"][0]))
-    prev_cut_ca = cut_ank(int(prev_row["jodi"][1]))
-    cut_open_scores[prev_cut_oa] += 2.2
-    cut_close_scores[prev_cut_ca] += 2.2
+    cut_open_scores[cut_ank(int(prev_row["jodi"][0]))] += 2.2
+    cut_close_scores[cut_ank(int(prev_row["jodi"][1]))] += 2.2
 
-    # Normalize Cut Ank scores so they enhance repeat Jodis without overriding direct repeat leaders
     max_cut_o = max(cut_open_scores.values()) if cut_open_scores else 1.0
     max_cut_c = max(cut_close_scores.values()) if cut_close_scores else 1.0
     max_rep = max(jodi_repeat_scores.values()) if jodi_repeat_scores else 1.0
@@ -472,7 +460,6 @@ def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_na
             (cut_open_scores[oa] / max(0.01, max_cut_o)) * 0.18
             + (cut_close_scores[ca] / max(0.01, max_cut_c)) * 0.18
         ) * max_rep
-        # Direct repeat count bonus + Cut Ank alignment
         repeat_bonus = jodi_counts[j] * 0.35
         final_jodi_scores[j] = rep_sc + repeat_bonus + cut_bonus
 
@@ -496,24 +483,16 @@ def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_na
         oa = int(j[0])
         ca = int(j[1])
 
-        # Open Pana linked to Jodi's first digit (Panel Chart Math: SP priority + 8-Pana Cut Family)
         op_pool = sorted(
             VALID_PANAS_BY_ANK[oa],
-            key=lambda p: (
-                -(open_pana_scores.get(p, 0.0) + (0.6 if len(set(p)) == 3 else 0.0)),
-                p,
-            ),
+            key=lambda p: (-(open_pana_scores.get(p, 0.0) + (0.6 if len(set(p)) == 3 else 0.0)), p),
         )
         chosen_open = next((p for p in op_pool if p not in used_open), op_pool[0])
         used_open.add(chosen_open)
 
-        # Close Pana linked to Jodi's second digit (Panel Chart Math: SP priority + 8-Pana Cut Family)
         cp_pool = sorted(
             VALID_PANAS_BY_ANK[ca],
-            key=lambda p: (
-                -(close_pana_scores.get(p, 0.0) + (0.6 if len(set(p)) == 3 else 0.0)),
-                p,
-            ),
+            key=lambda p: (-(close_pana_scores.get(p, 0.0) + (0.6 if len(set(p)) == 3 else 0.0)), p),
         )
         chosen_close = next((p for p in cp_pool if p not in used_close), cp_pool[0])
         used_close.add(chosen_close)
@@ -533,6 +512,7 @@ def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_na
     return {
         "top_jodis": top_jodis,
         "jodi_pana_pairs": jodi_pana_pairs,
+        "real_data_count": len(real_only),
     }
 
 
@@ -543,10 +523,12 @@ def _get_locked_cycle_forecast(con: sqlite3.Connection, m_name: str, prior_rows:
         (iso_cycle, m_name),
     ).fetchone()
 
+    real_cnt = sum(1 for r in prior_rows if r["source"] != "auto_archive")
     if row:
         return {
             "top_jodis": json.loads(row["jodis_json"]),
             "jodi_pana_pairs": json.loads(row["pairs_json"]),
+            "real_data_count": real_cnt,
             "is_new_cycle_batch": False,
         }
 
@@ -586,6 +568,10 @@ def _evaluate_market_cycle_and_pass(con: sqlite3.Connection, m_name: str, m_rows
         pair["open_pana_passed"] = False
         pair["close_pana_passed"] = False
 
+    # Top #1 predicted result to display in header BEFORE live result arrives
+    top_pair = forecast["jodi_pana_pairs"][0] if forecast["jodi_pana_pairs"] else None
+    predicted_top_str = f"{top_pair['open_pana']}-{top_pair['jodi']}-{top_pair['close_pana']}" if top_pair else "***-**-***"
+
     newly_passed_today = False
     if cycle_real_row:
         actual_jodi = cycle_real_row["jodi"]
@@ -609,11 +595,11 @@ def _evaluate_market_cycle_and_pass(con: sqlite3.Connection, m_name: str, m_rows
                 newly_passed_today = True
 
         latest_result_str = f"{actual_open_pana}-{actual_jodi}-{actual_close_pana}"
-        latest_date_str = cycle_date.strftime("%d %b %Y")
+        latest_date_str = f"LIVE RESULT ({cycle_date.strftime('%d %b %Y')})"
         result_is_live_today = True
     else:
-        latest_result_str = "***-**-***"
-        latest_date_str = f"Awaiting Live ({cycle_date.strftime('%d %b %Y')})"
+        latest_result_str = predicted_top_str
+        latest_date_str = f"Predicted Top Signal · Awaiting Live ({cycle_date.strftime('%d %b %Y')})"
         result_is_live_today = False
 
     real_draws = [r for r in ordered if r["source"] != "auto_archive"]
