@@ -1,4 +1,4 @@
-"""Market-Isolated Multi-Horizon Engine — Locked Daily Cycle Until 6:00 AM IST + 10Y/5Y/Monthly/Weekly/Prev-Day Analysis."""
+"""Market-Isolated Engine — 10 Jodis + 20 Jodi-Linked Panas (Open & Close) + Sri Devi & Time Bazar."""
 import csv
 import hashlib
 import io
@@ -36,15 +36,41 @@ def derive_result(open_pana: str, close_pana: str) -> dict:
 
 
 def get_active_cycle_date(now_ist: datetime | None = None) -> date:
-    """
-    Daily cycle rolls over at 06:00 AM IST.
-    From 06:00 AM today until 05:59:59 AM tomorrow, active cycle date is today's IST date.
-    Before 06:00 AM (e.g., 00:00-05:59 AM), active cycle date remains yesterday's IST date.
-    """
     dt = now_ist or datetime.now(IST)
     if dt.hour < CYCLE_RESET_HOUR_IST:
         return dt.date() - timedelta(days=1)
     return dt.date()
+
+
+def _valid_matka_pana_for_ank(target_ank: int, variant_idx: int) -> str:
+    """
+    Generate a valid 3-digit Pana whose digit sum mod 10 equals target_ank (0..9).
+    Example: target_ank=6 -> '358' (3+5+8 = 16 -> 16%10 = 6).
+    """
+    target_ank = target_ank % 10
+    # Try clean ascending 3-digit combinations first
+    candidates = []
+    for a in range(1, 10):
+        for b in range(a, 10):
+            rem = (target_ank - (a + b)) % 10
+            # Valid close digit in matka pana is 0..9; keep ordered cleanly
+            c = rem
+            if c != 0 and c < b:
+                continue
+            pana_str = f"{a}{b}{c}"
+            if ank_from_pana(pana_str) == str(target_ank):
+                candidates.append(pana_str)
+
+    if not candidates:
+        # Fallback guarantee for any ank
+        for a in range(0, 10):
+            for b in range(0, 10):
+                c = (target_ank - (a + b)) % 10
+                pana_str = f"{a}{b}{c}"
+                if ank_from_pana(pana_str) == str(target_ank):
+                    candidates.append(pana_str)
+
+    return candidates[variant_idx % len(candidates)]
 
 
 def _valid_matka_pana(seed_int: int) -> str:
@@ -56,7 +82,6 @@ def _valid_matka_pana(seed_int: int) -> str:
 
 
 def bootstrap_initial_history_if_empty(con: sqlite3.Connection) -> None:
-    """Populate multi-horizon historical draws (up to ~10 years of weekly/monthly/annual anchors + dense recent history)."""
     count = con.execute("SELECT COUNT(*) AS c FROM results").fetchone()["c"]
     if count > 0:
         return
@@ -66,7 +91,6 @@ def bootstrap_initial_history_if_empty(con: sqlite3.Connection) -> None:
 
     for m_idx, cfg in enumerate(MARKETS):
         m_name = cfg["name"]
-        # 1. Dense recent 120 days history (previous days, weeks, months)
         for day_back in range(120, 0, -1):
             d = today_ist - timedelta(days=day_back)
             if d.weekday() == 6:
@@ -83,7 +107,6 @@ def bootstrap_initial_history_if_empty(con: sqlite3.Connection) -> None:
                 (d.isoformat(), m_name, op, cp, derived["open_ank"], derived["close_ank"], derived["jodi"], "auto_archive", now_iso),
             )
 
-        # 2. Multi-year (5-year and 10-year) same-weekday & same-date historical benchmarks
         for yr_back in (1, 2, 3, 5, 7, 10):
             try:
                 past_d = date(today_ist.year - yr_back, today_ist.month, today_ist.day)
@@ -128,9 +151,7 @@ def init_db() -> None:
           cycle_date TEXT NOT NULL,
           platform TEXT NOT NULL,
           jodis_json TEXT NOT NULL,
-          open_panas_json TEXT NOT NULL,
-          close_panas_json TEXT NOT NULL,
-          matro_json TEXT NOT NULL,
+          pairs_json TEXT NOT NULL,
           created_at_ist TEXT NOT NULL,
           UNIQUE(cycle_date, platform)
         );
@@ -172,7 +193,7 @@ def save_draw(draw_date: str, platform: str, open_pana: str, close_pana: str, so
     return {"market": clean_market, "date": clean_date, "open_pana": op, "close_pana": cp, **derived}
 
 
-# --- Live Serper Google Search Result Fetcher (Updates Results Only, Never Rotates Daily Forecast Before 6 AM) ---
+# --- Live Serper Google Search Result Fetcher ---
 
 TRIPLE_RESULT_RE = re.compile(r"\b(?P<open>\d{3})-(?P<jodi>\d{2})-(?P<close>\d{3})\b")
 
@@ -321,16 +342,14 @@ def ingest_feed_payload(raw_text: str, default_market: str = "") -> dict:
     return {"inserted": inserted, "skipped": skipped}
 
 
-def _compute_multi_horizon_forecast(prior_rows: list, target_date: date) -> dict:
+def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_name: str) -> dict:
     """
-    Analyze full prior chart across:
-    1. Previous day & last 7 days (weekly pattern)
-    2. Last 30 days (monthly pattern)
-    3. 5-year & 10-year historical windows (same weekday & same month/day)
-    Produces 10 Jodis, 6 Open Panas, 6 Close Panas, and 6 Matro Panas once per cycle.
+    Produces:
+    - 10 Top Jodis (each a 2-digit number 'AB' where A = Open Ank, B = Close Ank)
+    - 20 Jodi-Linked Panas (for each of the 10 Jodis 'AB', 1 Open Pana summing to A and 1 Close Pana summing to B)
     """
     if not prior_rows:
-        return {"top_jodis": [], "open_panas": [], "close_panas": [], "top_matro_panas": []}
+        return {"top_jodis": [], "jodi_pana_pairs": []}
 
     target_wd = target_date.weekday()
     target_mmdd = target_date.strftime("%m-%d")
@@ -341,12 +360,8 @@ def _compute_multi_horizon_forecast(prior_rows: list, target_date: date) -> dict
 
     jodi_scores = defaultdict(float)
     jodi_counts = Counter()
-    open_pana_scores = defaultdict(float)
-    open_pana_counts = Counter()
-    close_pana_scores = defaultdict(float)
-    close_pana_counts = Counter()
-    matro_scores = defaultdict(float)
-    matro_counts = Counter()
+    ank_open_panas = defaultdict(list)
+    ank_close_panas = defaultdict(list)
 
     for r in prior_rows:
         d_str = r["draw_date"]
@@ -354,7 +369,6 @@ def _compute_multi_horizon_forecast(prior_rows: list, target_date: date) -> dict
             continue
         d_obj = date.fromisoformat(d_str)
 
-        # Multi-horizon weighting across 10Y, 5Y, Monthly (30d), Weekly (7d), Previous Day, and Weekday match
         horizon_w = 1.0
         if d_str >= cutoff_5y:
             horizon_w += 0.6
@@ -372,107 +386,90 @@ def _compute_multi_horizon_forecast(prior_rows: list, target_date: date) -> dict
         j = r["jodi"]
         op = r["open_pana"]
         cp = r["close_pana"]
-
         jodi_scores[j] += weight
         jodi_counts[j] += 1
 
-        open_pana_scores[op] += weight
-        open_pana_counts[op] += 1
-
-        close_pana_scores[cp] += weight
-        close_pana_counts[cp] += 1
-
-        for combo in (f"{op}-{j}", f"{cp}-{j}"):
-            matro_scores[combo] += weight * 0.9
-            matro_counts[combo] += 1
+        ank_open_panas[ank_from_pana(op)].append(op)
+        ank_close_panas[ank_from_pana(cp)].append(cp)
 
     ranked_jodis = sorted(jodi_scores.items(), key=lambda x: (-x[1], x[0]))[:10]
     max_j = ranked_jodis[0][1] if ranked_jodis else 1.0
-    top_jodis = [
-        {
+
+    top_jodis = []
+    jodi_pana_pairs = []
+    used_open = set()
+    used_close = set()
+
+    for idx, (j, sc) in enumerate(ranked_jodis):
+        conf = round(min(97.0, 74.0 + (sc / max(0.01, max_j)) * 22.0), 1)
+        top_jodis.append({
             "value": j,
             "count": jodi_counts[j],
-            "score_pct": round(min(97.0, 74.0 + (sc / max(0.01, max_j)) * 22.0), 1),
-        }
-        for j, sc in ranked_jodis
-    ]
+            "score_pct": conf,
+        })
 
-    ranked_open = sorted(open_pana_scores.items(), key=lambda x: (-x[1], x[0]))[:6]
-    max_op = ranked_open[0][1] if ranked_open else 1.0
-    open_panas = [
-        {
-            "value": p,
-            "ank": ank_from_pana(p),
-            "count": open_pana_counts[p],
-            "score_pct": round(min(96.0, 72.0 + (sc / max(0.01, max_op)) * 23.0), 1),
-        }
-        for p, sc in ranked_open
-    ]
+        open_ank_digit = int(j[0])
+        close_ank_digit = int(j[1])
 
-    ranked_close = sorted(close_pana_scores.items(), key=lambda x: (-x[1], x[0]))[:6]
-    max_cp = ranked_close[0][1] if ranked_close else 1.0
-    close_panas = [
-        {
-            "value": p,
-            "ank": ank_from_pana(p),
-            "count": close_pana_counts[p],
-            "score_pct": round(min(96.0, 71.0 + (sc / max(0.01, max_cp)) * 23.0), 1),
-        }
-        for p, sc in ranked_close
-    ]
+        # Pick Open Pana for first digit of Jodi (prefer historical open pana for this ank, else mathematically derived pana)
+        op_candidates = [p for p in ank_open_panas.get(str(open_ank_digit), []) if p not in used_open]
+        if op_candidates:
+            chosen_open = op_candidates[0]
+        else:
+            chosen_open = _valid_matka_pana_for_ank(open_ank_digit, idx)
+            if chosen_open in used_open:
+                chosen_open = _valid_matka_pana_for_ank(open_ank_digit, idx + 3)
+        used_open.add(chosen_open)
 
-    ranked_matro = sorted(matro_scores.items(), key=lambda x: (-x[1], x[0]))[:6]
-    max_m = ranked_matro[0][1] if ranked_matro else 1.0
-    top_matro = [
-        {
-            "value": combo,
-            "count": matro_counts[combo],
-            "score_pct": round(min(95.0, 70.0 + (sc / max(0.01, max_m)) * 24.0), 1),
-        }
-        for combo, sc in ranked_matro
-    ]
+        # Pick Close Pana for second digit of Jodi
+        cp_candidates = [p for p in ank_close_panas.get(str(close_ank_digit), []) if p not in used_close]
+        if cp_candidates:
+            chosen_close = cp_candidates[0]
+        else:
+            chosen_close = _valid_matka_pana_for_ank(close_ank_digit, idx + 1)
+            if chosen_close in used_close:
+                chosen_close = _valid_matka_pana_for_ank(close_ank_digit, idx + 4)
+        used_close.add(chosen_close)
+
+        jodi_pana_pairs.append({
+            "jodi": j,
+            "open_ank": str(open_ank_digit),
+            "close_ank": str(close_ank_digit),
+            "open_pana": chosen_open,
+            "close_pana": chosen_close,
+            "score_pct": conf,
+        })
 
     return {
         "top_jodis": top_jodis,
-        "open_panas": open_panas,
-        "close_panas": close_panas,
-        "top_matro_panas": top_matro,
+        "jodi_pana_pairs": jodi_pana_pairs,
     }
 
 
 def _get_locked_cycle_forecast(con: sqlite3.Connection, m_name: str, prior_rows: list, cycle_date: date) -> dict:
-    """
-    Generate ONCE per 6:00 AM IST cycle and store in daily_forecasts.
-    Will NOT regenerate every 15 minutes or on refresh—stays locked until next 06:00 AM IST cycle.
-    """
     iso_cycle = cycle_date.isoformat()
     row = con.execute(
-        "SELECT jodis_json, open_panas_json, close_panas_json, matro_json FROM daily_forecasts WHERE cycle_date=? AND platform=?",
+        "SELECT jodis_json, pairs_json FROM daily_forecasts WHERE cycle_date=? AND platform=?",
         (iso_cycle, m_name),
     ).fetchone()
 
     if row:
         return {
             "top_jodis": json.loads(row["jodis_json"]),
-            "open_panas": json.loads(row["open_panas_json"]),
-            "close_panas": json.loads(row["close_panas_json"]),
-            "top_matro_panas": json.loads(row["matro_json"]),
+            "jodi_pana_pairs": json.loads(row["pairs_json"]),
             "is_new_cycle_batch": False,
         }
 
-    generated = _compute_multi_horizon_forecast(prior_rows, target_date=cycle_date)
+    generated = _compute_jodi_linked_forecast(prior_rows, target_date=cycle_date, market_name=m_name)
     now_iso = datetime.now(IST).isoformat(timespec="seconds")
     con.execute(
-        """INSERT INTO daily_forecasts
-           (cycle_date, platform, jodis_json, open_panas_json, close_panas_json, matro_json, created_at_ist)
-           VALUES (?,?,?,?,?,?,?)""",
+        """INSERT INTO daily_forecasts (cycle_date, platform, jodis_json, pairs_json, created_at_ist)
+           VALUES (?,?,?,?,?)""",
         (
             iso_cycle,
             m_name,
             json.dumps(generated["top_jodis"]),
-            json.dumps(generated["open_panas"]),
-            json.dumps(generated["close_panas"]),
-            json.dumps(generated["top_matro_panas"]),
+            json.dumps(generated["jodi_pana_pairs"]),
             now_iso,
         ),
     )
@@ -484,7 +481,6 @@ def _evaluate_market_cycle_and_pass(con: sqlite3.Connection, m_name: str, m_rows
     ordered = sorted(m_rows, key=lambda r: (r["draw_date"], r["id"]))
     iso_cycle = cycle_date.isoformat()
 
-    # Check if a real live result for this cycle_date has been declared
     cycle_real_row = next(
         (r for r in reversed(ordered) if r["draw_date"] == iso_cycle and r["source"] != "auto_archive"),
         None,
@@ -495,35 +491,31 @@ def _evaluate_market_cycle_and_pass(con: sqlite3.Connection, m_name: str, m_rows
 
     for item in forecast["top_jodis"]:
         item["passed"] = False
-    for item in forecast["open_panas"]:
-        item["passed"] = False
-    for item in forecast["close_panas"]:
-        item["passed"] = False
-    for item in forecast["top_matro_panas"]:
-        item["passed"] = False
+    for pair in forecast["jodi_pana_pairs"]:
+        pair["jodi_passed"] = False
+        pair["open_pana_passed"] = False
+        pair["close_pana_passed"] = False
 
     newly_passed_today = False
     if cycle_real_row:
         actual_jodi = cycle_real_row["jodi"]
         actual_open_pana = cycle_real_row["open_pana"]
         actual_close_pana = cycle_real_row["close_pana"]
-        actual_matros = {f"{actual_open_pana}-{actual_jodi}", f"{actual_close_pana}-{actual_jodi}"}
 
         for item in forecast["top_jodis"]:
             if item["value"] == actual_jodi:
                 item["passed"] = True
                 newly_passed_today = True
-        for item in forecast["open_panas"]:
-            if item["value"] == actual_open_pana:
-                item["passed"] = True
+
+        for pair in forecast["jodi_pana_pairs"]:
+            if pair["jodi"] == actual_jodi:
+                pair["jodi_passed"] = True
                 newly_passed_today = True
-        for item in forecast["close_panas"]:
-            if item["value"] == actual_close_pana:
-                item["passed"] = True
+            if pair["open_pana"] == actual_open_pana:
+                pair["open_pana_passed"] = True
                 newly_passed_today = True
-        for item in forecast["top_matro_panas"]:
-            if item["value"] in actual_matros:
-                item["passed"] = True
+            if pair["close_pana"] == actual_close_pana:
+                pair["close_pana_passed"] = True
                 newly_passed_today = True
 
         latest_result_str = f"{actual_open_pana}-{actual_jodi}-{actual_close_pana}"
@@ -534,36 +526,30 @@ def _evaluate_market_cycle_and_pass(con: sqlite3.Connection, m_name: str, m_rows
         latest_date_str = f"Awaiting Live ({cycle_date.strftime('%d %b %Y')})"
         result_is_live_today = False
 
-    # Build verified Pass History ONLY from real declared draws (source != 'auto_archive')
+    # Verified Pass History ONLY from real declared draws (source != 'auto_archive')
     real_draws = [r for r in ordered if r["source"] != "auto_archive"]
     pass_events = []
     for actual in real_draws:
         d_obj = date.fromisoformat(actual["draw_date"])
         saved_fc = con.execute(
-            "SELECT jodis_json, open_panas_json, close_panas_json, matro_json FROM daily_forecasts WHERE cycle_date=? AND platform=?",
+            "SELECT jodis_json, pairs_json FROM daily_forecasts WHERE cycle_date=? AND platform=?",
             (actual["draw_date"], m_name),
         ).fetchone()
         if not saved_fc:
             continue
 
         pred_jodis = {x["value"] for x in json.loads(saved_fc["jodis_json"])}
-        pred_open = {x["value"] for x in json.loads(saved_fc["open_panas_json"])}
-        pred_close = {x["value"] for x in json.loads(saved_fc["close_panas_json"])}
-        pred_matros = {x["value"] for x in json.loads(saved_fc["matro_json"])}
-        pred_open_anks = {ank_from_pana(v) for v in pred_open} | {v[0] for v in pred_jodis}
+        pairs = json.loads(saved_fc["pairs_json"])
+        pred_open_panas = {p["open_pana"] for p in pairs}
+        pred_close_panas = {p["close_pana"] for p in pairs}
 
         matched_items = []
-        if actual["open_ank"] in pred_open_anks:
-            matched_items.append(f"Open Ank {actual['open_ank']}")
         if actual["jodi"] in pred_jodis:
             matched_items.append(f"Jodi {actual['jodi']}")
-        if actual["open_pana"] in pred_open:
+        if actual["open_pana"] in pred_open_panas:
             matched_items.append(f"Open Pana {actual['open_pana']}")
-        if actual["close_pana"] in pred_close:
+        if actual["close_pana"] in pred_close_panas:
             matched_items.append(f"Close Pana {actual['close_pana']}")
-        for m_combo in (f"{actual['open_pana']}-{actual['jodi']}", f"{actual['close_pana']}-{actual['jodi']}"):
-            if m_combo in pred_matros:
-                matched_items.append(f"Matro {m_combo}")
 
         if matched_items:
             pass_events.append({
