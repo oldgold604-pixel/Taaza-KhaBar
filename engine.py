@@ -1,4 +1,4 @@
-"""Market-Isolated Hybrid Engine v21 — Strict Day/Night Result Matching + Top Predicted Header + Real Chart Priority."""
+"""Market-Isolated Hybrid Engine v22 — Live IST Date Fix + Adjacent Market Result Match + Predicted (Actual) Display."""
 import csv
 import hashlib
 import io
@@ -203,27 +203,29 @@ def save_draw(draw_date: str, platform: str, open_pana: str, close_pana: str, so
     return {"market": clean_market, "date": clean_date, "open_pana": op, "close_pana": cp, **derived}
 
 
-# --- Strict Day/Night Isolated Live Serper Result Fetcher ---
+# --- Strict Adjacent Market-Specific Live Result Fetcher (Prevents Cross-Market Result Leaks) ---
 
-TRIPLE_RESULT_RE = re.compile(r"\b(?P<open>\d{3})-(?P<jodi>\d{2})-(?P<close>\d{3})\b")
-
-
-def _snippet_matches_exact_market(m_name: str, session: str, lower_block: str) -> bool:
+def _extract_adjacent_market_result(m_name: str, session: str, text_block: str) -> tuple[str, str, str] | None:
     """
-    STRICT DAY/NIGHT ISOLATION:
-    Prevents Day results from ever leaking into Night markets and vice-versa.
+    Finds XXX-XX-XXX ONLY when it appears immediately after the exact market name (within 45 chars),
+    preventing Time Bazar from ever picking up Sri Devi's result on multi-market pages.
     """
     base = m_name.lower().replace(" day", "").replace(" night", "").strip()
-    if base not in lower_block:
-        return False
     if session == "night":
-        # Must explicitly mention 'night'
-        return f"{base} night" in lower_block or ("night" in lower_block and "day" not in lower_block)
+        name_pat = rf"{re.escape(base)}\s+night"
     else:
-        # Day market: reject if snippet is for the Night market
-        if f"{base} night" in lower_block:
-            return False
-        return True
+        # Match either "<base> day" or "<base>" NOT followed by "night"
+        name_pat = rf"{re.escape(base)}(?:\s+day)?(?!\s+night)"
+
+    pattern = re.compile(
+        rf"\b{name_pat}\b[^0-9]{{0,45}}(?P<open>\d{{3}})-(?P<jodi>\d{{2}})-(?P<close>\d{{3}})\b",
+        re.IGNORECASE,
+    )
+    for m in pattern.finditer(text_block):
+        op, jodi, cp = m.group("open"), m.group("jodi"), m.group("close")
+        if derive_result(op, cp)["jodi"] == jodi:
+            return op, jodi, cp
+    return None
 
 
 async def sync_live_results_via_serper() -> dict:
@@ -263,23 +265,16 @@ async def sync_live_results_via_serper() -> dict:
 
                 for text_block in candidates:
                     lower_block = text_block.lower()
-                    if not _snippet_matches_exact_market(m_name, session, lower_block):
-                        continue
                     has_date_ref = any(tok in lower_block for tok in date_tokens) or ("today" in lower_block or "live" in lower_block)
                     if not has_date_ref:
                         continue
 
-                    for match in TRIPLE_RESULT_RE.finditer(text_block):
-                        op = match.group("open")
-                        jodi = match.group("jodi")
-                        cp = match.group("close")
-                        if derive_result(op, cp)["jodi"] == jodi:
-                            save_draw(cycle_d.isoformat(), m_name, op, cp, source="serper_live")
-                            updated_markets.append(f"{m_name}:{op}-{jodi}-{cp}")
-                            break
-                    else:
-                        continue
-                    break
+                    found = _extract_adjacent_market_result(m_name, session, text_block)
+                    if found:
+                        op, jodi, cp = found
+                        save_draw(cycle_d.isoformat(), m_name, op, cp, source="serper_live")
+                        updated_markets.append(f"{m_name}:{op}-{jodi}-{cp}")
+                        break
             except Exception:
                 continue
 
@@ -333,7 +328,6 @@ def parse_and_save_chart_text(raw_text: str, market: str, source: str = "chart_p
         except ValueError as exc:
             warnings.append(f"Line {line_no}: {exc}")
 
-    # Clear cached forecast for this market so real chart data takes effect immediately
     if inserted > 0:
         with closing(connect()) as con:
             con.execute("DELETE FROM daily_forecasts WHERE platform=?", (clean_market,))
@@ -378,13 +372,6 @@ def ingest_feed_payload(raw_text: str, default_market: str = "") -> dict:
 
 
 def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_name: str) -> dict:
-    """
-    HYBRID ENGINE v21:
-    - If real chart rows (source != 'auto_archive') exist for this market (>= 10 rows),
-      uses ONLY real chart rows for pure market-isolated analysis.
-    - Top 10 Jodis: Direct Repeat Frequency + Multi-Horizon Recency + Previous Cut Ank boost.
-    - 20 Linked Panas (10 Open + 10 Close): Panel Chart Math (1..9,0 order + 8-Pana Cut Family + SP/DP priority).
-    """
     if not prior_rows:
         return {"top_jodis": [], "jodi_pana_pairs": [], "real_data_count": 0}
 
@@ -568,9 +555,8 @@ def _evaluate_market_cycle_and_pass(con: sqlite3.Connection, m_name: str, m_rows
         pair["open_pana_passed"] = False
         pair["close_pana_passed"] = False
 
-    # Top #1 predicted result to display in header BEFORE live result arrives
     top_pair = forecast["jodi_pana_pairs"][0] if forecast["jodi_pana_pairs"] else None
-    predicted_top_str = f"{top_pair['open_pana']}-{top_pair['jodi']}-{top_pair['close_pana']}" if top_pair else "***-**-***"
+    predicted_result_str = f"{top_pair['open_pana']}-{top_pair['jodi']}-{top_pair['close_pana']}" if top_pair else "***-**-***"
 
     newly_passed_today = False
     if cycle_real_row:
@@ -594,12 +580,12 @@ def _evaluate_market_cycle_and_pass(con: sqlite3.Connection, m_name: str, m_rows
                 pair["close_pana_passed"] = True
                 newly_passed_today = True
 
-        latest_result_str = f"{actual_open_pana}-{actual_jodi}-{actual_close_pana}"
-        latest_date_str = f"LIVE RESULT ({cycle_date.strftime('%d %b %Y')})"
+        actual_live_result = f"{actual_open_pana}-{actual_jodi}-{actual_close_pana}"
+        latest_date_str = f"LIVE ANNOUNCED ({cycle_date.strftime('%d %b %Y')})"
         result_is_live_today = True
     else:
-        latest_result_str = predicted_top_str
-        latest_date_str = f"Predicted Top Signal · Awaiting Live ({cycle_date.strftime('%d %b %Y')})"
+        actual_live_result = None
+        latest_date_str = f"Awaiting Live Result ({cycle_date.strftime('%d %b %Y')})"
         result_is_live_today = False
 
     real_draws = [r for r in ordered if r["source"] != "auto_archive"]
@@ -636,7 +622,9 @@ def _evaluate_market_cycle_and_pass(con: sqlite3.Connection, m_name: str, m_rows
             })
 
     return {
-        "latest_result": latest_result_str,
+        "predicted_result": predicted_result_str,
+        "actual_live_result": actual_live_result,
+        "latest_result": actual_live_result or predicted_result_str,
         "latest_date_display": latest_date_str,
         "result_is_live_today": result_is_live_today,
         "forecast_date_display": cycle_date.strftime("%d %b %Y"),
@@ -689,7 +677,8 @@ def build_dashboard_payload() -> dict:
         "status": "6AM DAILY CYCLE LOCKED",
         "timezone": TIMEZONE_NAME,
         "ist_time": now_ist.strftime("%H:%M:%S"),
-        "ist_day": cycle_d.strftime("%A").upper(),
+        "ist_day": now_ist.strftime("%A").upper(),
+        "live_date_display": now_ist.strftime("%d %b %Y"),
         "today_date_display": cycle_d.strftime("%d %b %Y"),
         "next_reset_ist": next_6am.strftime("%d %b %Y, 06:00 AM IST"),
         "has_new_cycle_batch": any_new_batch,
