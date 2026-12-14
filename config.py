@@ -1,10 +1,10 @@
-"""Configuration settings for TAAZA KHABAR v18.0 (Jodi-Linked 20 Panas + Sri Devi & Time Bazar)."""
+"""Configuration settings for TAAZA KHABAR v19.0 (Panel Chart Math: Cut/Total/Diff/Pana-Family)."""
 import os
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = Path(os.getenv("DB_PATH", str(BASE_DIR / "taaza_khabar_v18.sqlite3")))
+DB_PATH = Path(os.getenv("DB_PATH", str(BASE_DIR / "taaza_khabar_v19.sqlite3")))
 
 IST = ZoneInfo("Asia/Kolkata")
 TIMEZONE_NAME = "Asia/Kolkata"
@@ -19,7 +19,7 @@ AUTO_FEED_DEFAULT_MARKET = os.getenv("AUTO_FEED_DEFAULT_MARKET", "").strip()
 AUTO_SYNC_INTERVAL_MIN = max(5, int(os.getenv("AUTO_SYNC_INTERVAL_MIN", "15")))
 
 MARKETS = [
-    {"name": "Sri Devi", "time": "11:35 AM - 12:35 PM", "schedule_days": 6},
+    {"name": "Sri Devi", "time": "11:35 AM - 12:35 PM", "schedule_days": 7},
     {"name": "Time Bazar", "time": "01:00 PM - 02:00 PM", "schedule_days": 6},
     {"name": "Milan Day", "time": "03:00 PM - 05:00 PM", "schedule_days": 6},
     {"name": "Rajdhani Day", "time": "03:10 PM - 05:10 PM", "schedule_days": 6},
