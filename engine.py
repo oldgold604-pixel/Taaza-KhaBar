@@ -1,4 +1,4 @@
-"""Market-Isolated Panel Chart Math Engine — Cut/Total/Diff + Pana-Family + 10 Jodis & 20 Linked Panas."""
+"""Market-Isolated Hybrid Engine — v18 Direct Frequency Jodis + v19 Panel Chart Math Panas (8-Pana Cut Family + SP/DP)."""
 import csv
 import hashlib
 import io
@@ -23,7 +23,7 @@ def connect() -> sqlite3.Connection:
     return con
 
 
-# --- Authentic Matka Panel Chart Mathematics ---
+# --- Matka Panel Chart Math Helpers (Used for Open & Close Panas) ---
 
 def _matka_digit_rank(d: int) -> int:
     """In Matka Panel Charts, 0 is highest (1 < 2 < 3 < 4 < 5 < 6 < 7 < 8 < 9 < 0)."""
@@ -59,7 +59,6 @@ def jodi_diff(jodi: str) -> int:
 
 
 def is_red_jodi(jodi: str) -> bool:
-    """Red Jodi in Panel Charts = Double (00,11..99) or Cut pair (05,16,27,38,49,50,61,72,83,94)."""
     a, b = int(jodi[0]), int(jodi[1])
     return a == b or abs(a - b) == 5
 
@@ -77,7 +76,7 @@ def pana_cut_family(pana: str) -> list[str]:
 
 
 def _build_all_valid_panas_by_ank() -> dict[int, list[str]]:
-    """Precompute all 220 valid Matka Panas (120 SP + 90 DP + 10 TP) grouped by Ank (0..9), SP first."""
+    """Precompute all valid Matka Panas (120 SP + 90 DP) grouped by Ank (0..9), SP first."""
     sp_by_ank = defaultdict(list)
     dp_by_ank = defaultdict(list)
     ordered_digits = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0]
@@ -380,19 +379,14 @@ def ingest_feed_payload(raw_text: str, default_market: str = "") -> dict:
 
 def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_name: str) -> dict:
     """
-    Authentic Panel Chart Math Engine:
-    1. Scores Anks (0-9), Totals (0-9), and Differences (0-9) using:
-       - Previous-day carry & Cut (+5 mod 10) transitions
-       - Same-weekday vertical panel line (e.g., last Mondays/Tuesdays)
-       - 7-day Weekly, 30-day Monthly, 5-Year & 10-Year chart history
-    2. Ranks all 100 Jodis (00-99) by combined Open-Ank, Close-Ank, Total, Diff & Direct Chart Lift -> Top 10 Jodis.
-    3. For each of the 10 Jodis 'AB', selects the highest-scoring 3-digit Open Pana (sum%10 == A)
-       and Close Pana (sum%10 == B) using 8-Pana Cut Family + SP/DP weighting -> 20 Jodi-Linked Panas.
+    HYBRID ENGINE:
+    1. Top 10 Jodis -> v18 Direct Frequency + Multi-Horizon Recency + Weekday/Season Math.
+    2. 20 Linked Panas (10 Open + 10 Close) -> v19 Panel Chart Math (Strict 1..9,0 order + 8-Pana Cut Family + SP/DP priority)
+       strictly linked to each Jodi's Open Ank and Close Ank.
     """
     if not prior_rows:
         return {"top_jodis": [], "jodi_pana_pairs": []}
 
-    ordered = sorted(prior_rows, key=lambda r: r["draw_date"])
     target_wd = target_date.weekday()
     target_mmdd = target_date.strftime("%m-%d")
     cutoff_7d = (target_date - timedelta(days=7)).isoformat()
@@ -400,17 +394,15 @@ def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_na
     cutoff_5y = (target_date - timedelta(days=365 * 5)).isoformat()
     cutoff_10y = (target_date - timedelta(days=365 * 10)).isoformat()
 
-    open_ank_scores = defaultdict(float)
-    close_ank_scores = defaultdict(float)
-    total_scores = defaultdict(float)
-    diff_scores = defaultdict(float)
-    direct_jodi_scores = defaultdict(float)
+    # v18 Direct Frequency scores for Jodis
+    jodi_scores = defaultdict(float)
     jodi_counts = Counter()
 
+    # v19 Panel Chart Math scores (Exact + 8-Pana Cut Family) for Open & Close Panas
     open_pana_scores = defaultdict(float)
     close_pana_scores = defaultdict(float)
 
-    for r in ordered:
+    for r in prior_rows:
         d_str = r["draw_date"]
         if d_str < cutoff_10y:
             continue
@@ -424,65 +416,29 @@ def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_na
         if d_str >= cutoff_7d:
             horizon_w += 1.6
         if d_str == (target_date - timedelta(days=1)).isoformat():
-            horizon_w += 2.0
+            horizon_w += 1.8
 
-        weekday_w = 1.85 if d_obj.weekday() == target_wd else 1.0
-        season_w = 1.45 if d_obj.strftime("%m-%d") == target_mmdd else 1.0
-        w = horizon_w * weekday_w * season_w
+        weekday_w = 1.75 if d_obj.weekday() == target_wd else 1.0
+        season_w = 1.5 if d_obj.strftime("%m-%d") == target_mmdd else 1.0
+        weight = horizon_w * weekday_w * season_w
 
+        # 1. Direct Jodi Frequency scoring (v18 math)
         j = r["jodi"]
-        oa, ca = int(j[0]), int(j[1])
-        tot = jodi_total(j)
-        dif = jodi_diff(j)
-
-        open_ank_scores[oa] += w
-        open_ank_scores[cut_ank(oa)] += w * 0.45  # Cut Ank carry
-        close_ank_scores[ca] += w
-        close_ank_scores[cut_ank(ca)] += w * 0.45
-
-        total_scores[tot] += w
-        total_scores[cut_ank(tot)] += w * 0.40
-        diff_scores[dif] += w
-        diff_scores[cut_ank(dif)] += w * 0.35
-
-        direct_jodi_scores[j] += w * 1.4
+        jodi_scores[j] += weight
         jodi_counts[j] += 1
 
-        # Score exact Pana and its 8-Pana Cut Family
+        # 2. Pana & 8-Pana Cut Family scoring (v19 math)
         op = normalize_matka_pana(r["open_pana"])
         cp = normalize_matka_pana(r["close_pana"])
-        open_pana_scores[op] += w * 1.5
+        open_pana_scores[op] += weight * 1.5
         for fam_p in pana_cut_family(op):
-            open_pana_scores[fam_p] += w * 0.35
+            open_pana_scores[fam_p] += weight * 0.35
 
-        close_pana_scores[cp] += w * 1.5
+        close_pana_scores[cp] += weight * 1.5
         for fam_p in pana_cut_family(cp):
-            close_pana_scores[fam_p] += w * 0.35
+            close_pana_scores[fam_p] += weight * 0.35
 
-    # Previous-day transition boost (yesterday's Open/Close Ank & Cut Ank)
-    prev_row = ordered[-1]
-    prev_oa, prev_ca = int(prev_row["jodi"][0]), int(prev_row["jodi"][1])
-    for ank in (prev_oa, prev_ca, cut_ank(prev_oa), cut_ank(prev_ca)):
-        open_ank_scores[ank] += 2.5
-        close_ank_scores[ank] += 2.0
-
-    # Score all 100 Jodis (00-99) using combined Panel Chart Math
-    combined_jodi_scores = {}
-    for oa in range(10):
-        for ca in range(10):
-            j = f"{oa}{ca}"
-            tot = (oa + ca) % 10
-            dif = (ca - oa) % 10
-            sc = (
-                open_ank_scores[oa] * 1.25
-                + close_ank_scores[ca] * 1.15
-                + total_scores[tot] * 0.90
-                + diff_scores[dif] * 0.75
-                + direct_jodi_scores[j] * 1.35
-            )
-            combined_jodi_scores[j] = sc
-
-    ranked_jodis = sorted(combined_jodi_scores.items(), key=lambda x: (-x[1], x[0]))[:10]
+    ranked_jodis = sorted(jodi_scores.items(), key=lambda x: (-x[1], x[0]))[:10]
     max_j = ranked_jodis[0][1] if ranked_jodis else 1.0
 
     top_jodis = []
@@ -490,8 +446,8 @@ def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_na
     used_open = set()
     used_close = set()
 
-    for idx, (j, sc) in enumerate(ranked_jodis):
-        conf = round(min(97.0, 76.0 + (sc / max(0.01, max_j)) * 20.0), 1)
+    for j, sc in ranked_jodis:
+        conf = round(min(97.0, 74.0 + (sc / max(0.01, max_j)) * 22.0), 1)
         top_jodis.append({
             "value": j,
             "count": jodi_counts[j],
@@ -502,7 +458,7 @@ def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_na
         oa = int(j[0])
         ca = int(j[1])
 
-        # Pick best valid Matka Open Pana for Open Ank (prefer SP & highest Pana-Family score)
+        # Select Open Pana for Jodi's first digit using v19 Panel Chart Math (SP priority + Cut Family score)
         op_pool = sorted(
             VALID_PANAS_BY_ANK[oa],
             key=lambda p: (
@@ -513,7 +469,7 @@ def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_na
         chosen_open = next((p for p in op_pool if p not in used_open), op_pool[0])
         used_open.add(chosen_open)
 
-        # Pick best valid Matka Close Pana for Close Ank
+        # Select Close Pana for Jodi's second digit using v19 Panel Chart Math (SP priority + Cut Family score)
         cp_pool = sorted(
             VALID_PANAS_BY_ANK[ca],
             key=lambda p: (
