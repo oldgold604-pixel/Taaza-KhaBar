@@ -1,4 +1,4 @@
-"""TAAZA KHABAR v17.0 — 6:00 AM IST Daily Cycle Lock + Live Serper Result Sync."""
+"""TAAZA KHABAR v18.0 — 6:00 AM IST Daily Cycle Lock + Jodi-Linked 20 Panas + Live Serper Sync."""
 import asyncio
 import csv
 import io
@@ -83,7 +83,7 @@ async def lifespan(app: FastAPI):
         await tg_app.shutdown()
 
 
-app = FastAPI(title="TAAZA KHABAR v17.0", version="17.0.0", lifespan=lifespan)
+app = FastAPI(title="TAAZA KHABAR v18.0", version="18.0.0", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
 
@@ -111,7 +111,6 @@ def dashboard():
 
 @app.get("/api/dashboard")
 def get_dashboard():
-    # Forecast numbers are locked per 6:00 AM IST cycle and never mutated on refresh
     return build_dashboard_payload()
 
 
@@ -166,22 +165,20 @@ async def import_csv(file: UploadFile = File(...)):
 def export_markdown():
     data = build_dashboard_payload()
     lines = [
-        "# TAAZA KHABAR — 6:00 AM IST Locked Daily Signals & Verified Pass Ledger",
+        "# TAAZA KHABAR — 10 Jodis & 20 Jodi-Linked Panas (Locked Until 06:00 AM IST)",
         f"- **Active Cycle Date (IST):** {data['today_date_display']} ({data['ist_day']})",
-        f"- **Next Auto-Refresh:** {data['next_reset_ist']}",
+        f"- **Next Reset:** {data['next_reset_ist']}",
         "",
     ]
     for m in data["markets"]:
         lines.append(f"## {m['market']}")
-        lines.append(f"- **Top Jodis (10):** {', '.join(x['value'] for x in m['top_jodis'])}")
-        lines.append(f"- **Open Panas (6):** {', '.join(x['value'] for x in m['open_panas'])}")
-        lines.append(f"- **Close Panas (6):** {', '.join(x['value'] for x in m['close_panas'])}")
-        lines.append(f"- **Matro Panas (6):** {', '.join(x['value'] for x in m['top_matro_panas'])}")
+        for p in m["jodi_pana_pairs"]:
+            lines.append(f"- **Jodi {p['jodi']}** → Open Pana `{p['open_pana']}` | Close Pana `{p['close_pana']}`")
         lines.append("")
     return Response(
         content="\n".join(lines),
         media_type="text/markdown; charset=utf-8",
-        headers={"Content-Disposition": 'attachment; filename="taaza_khabar_daily_signals.md"'},
+        headers={"Content-Disposition": 'attachment; filename="taaza_khabar_jodi_panas.md"'},
     )
 
 
