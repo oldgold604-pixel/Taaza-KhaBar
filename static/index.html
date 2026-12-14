@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
   <meta name="theme-color" content="#7f1d1d" />
-  <title>Taaza KhaBar — 10 Jodis &amp; 20 Jodi-Linked Panas</title>
+  <title>Taaza KhaBar — Predicted &amp; Live Actual Results</title>
   <style>
     :root {
       --bg-peach: #ffcc99;
@@ -15,7 +15,6 @@
       --maroon: #881337;
       --navy: #0f172a;
       --purple-pill: #4f46e5;
-      --purple-hover: #3730a3;
       --green-time: #15803d;
       --blue-btn: #0284c7;
       --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -24,41 +23,23 @@
     *, *::before, *::after { box-sizing: border-box; }
 
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      max-width: 100%;
-      overflow-x: hidden;
-      background-color: var(--bg-peach);
-      color: var(--navy);
-      font-family: var(--font-sans);
-      line-height: 1.42;
-      -webkit-font-smoothing: antialiased;
+      margin: 0; padding: 0; width: 100%; max-width: 100%; overflow-x: hidden;
+      background-color: var(--bg-peach); color: var(--navy);
+      font-family: var(--font-sans); line-height: 1.42; -webkit-font-smoothing: antialiased;
     }
-
     body { padding: 10px 10px 76px; }
     .container { width: 100%; max-width: 720px; margin: 0 auto; }
 
-    /* Top Royal Maroon & Gold Patti */
     .logo-box {
-      position: relative;
-      overflow: hidden;
+      position: relative; overflow: hidden;
       background: linear-gradient(135deg, #500724 0%, #881337 50%, #9f1239 100%);
-      border: 2px solid #f59e0b;
-      border-radius: 14px;
-      padding: 12px 14px 13px;
-      text-align: center;
-      margin-bottom: 10px;
-      box-shadow: 0 4px 14px rgba(136, 19, 55, 0.28);
+      border: 2px solid #f59e0b; border-radius: 14px; padding: 12px 14px 13px;
+      text-align: center; margin-bottom: 10px; box-shadow: 0 4px 14px rgba(136, 19, 55, 0.28);
     }
     .logo-box::before {
-      content: "";
-      position: absolute;
-      inset: 0;
+      content: ""; position: absolute; inset: 0;
       background: linear-gradient(105deg, transparent 35%, rgba(254, 240, 138, 0.22) 50%, transparent 65%);
-      transform: translate3d(-100%, 0, 0);
-      animation: smoothSheen 4.5s ease-in-out infinite;
-      pointer-events: none;
+      transform: translate3d(-100%, 0, 0); animation: smoothSheen 4.5s ease-in-out infinite; pointer-events: none;
     }
     @keyframes smoothSheen {
       0%, 20% { transform: translate3d(-100%, 0, 0); }
@@ -66,194 +47,70 @@
     }
 
     .top-header-row {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-      flex-wrap: wrap;
+      position: relative; z-index: 2; display: flex; justify-content: space-between;
+      align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;
     }
     .pass-history-btn {
-      background: linear-gradient(135deg, #16a34a, #15803d);
-      color: #ffffff;
-      border: 1px solid #bbf7d0;
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+      background: linear-gradient(135deg, #16a34a, #15803d); color: #ffffff;
+      border: 1px solid #bbf7d0; border-radius: 999px; padding: 5px 11px;
+      font-size: 11.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
     }
-    .pass-count-pill {
-      background: #ffffff;
-      color: #15803d;
-      border-radius: 999px;
-      padding: 1px 6px;
-      font-size: 10.5px;
-      font-weight: 800;
-    }
+    .pass-count-pill { background: #ffffff; color: #15803d; border-radius: 999px; padding: 1px 6px; font-size: 10.5px; font-weight: 800; }
     .header-date-pill {
-      background: rgba(0, 0, 0, 0.28);
-      border: 1px solid rgba(253, 224, 71, 0.45);
-      color: #fef08a;
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 700;
+      background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(253, 224, 71, 0.45);
+      color: #fef08a; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700;
     }
+    .logo-title { margin: 0; display: inline-flex; align-items: baseline; justify-content: center; gap: 6px; position: relative; z-index: 2; }
+    .logo-script { color: #fde047; font-style: italic; font-family: Georgia, 'Times New Roman', serif; font-size: 33px; font-weight: 900; }
+    .logo-domain { color: #ffffff; font-size: 28px; font-weight: 900; letter-spacing: -0.3px; }
+    .ist-strip { position: relative; z-index: 2; margin-top: 4px; font-size: 11.5px; font-weight: 700; color: #fde68a; }
 
-    .logo-title {
-      margin: 0;
-      display: inline-flex;
-      align-items: baseline;
-      justify-content: center;
-      gap: 6px;
-      position: relative;
-      z-index: 2;
-    }
-    .logo-script {
-      color: #fde047;
-      font-style: italic;
-      font-family: Georgia, 'Times New Roman', serif;
-      font-size: 33px;
-      font-weight: 900;
-    }
-    .logo-domain {
-      color: #ffffff;
-      font-size: 28px;
-      font-weight: 900;
-      letter-spacing: -0.3px;
-    }
-    .ist-strip {
-      position: relative;
-      z-index: 2;
-      margin-top: 4px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #fde68a;
-    }
-
-    /* Allow Permissions & Sound Strip */
     .perm-bar {
-      background: #fffbeb;
-      border: 1.5px solid #f59e0b;
-      border-radius: 10px;
-      padding: 8px 10px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #78350f;
+      background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 10px; padding: 8px 10px;
+      margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; font-size: 11.5px; font-weight: 700; color: #78350f;
     }
-    .allow-btn {
-      background: #0f766e;
-      color: #ffffff;
-      border: 0;
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 11.5px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-    }
+    .allow-btn { background: #0f766e; color: #ffffff; border: 0; border-radius: 999px; padding: 5px 12px; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
     .allow-btn.granted { background: #16a34a; }
 
-    /* Jinn Patti with Smooth Full-Banner Smoke Stream */
     .feature-strip {
-      position: relative;
-      overflow: hidden;
+      position: relative; overflow: hidden;
       background: linear-gradient(120deg, #0f172a 0%, #1e1b4b 55%, #311042 100%);
-      border: 2px solid #f59e0b;
-      border-radius: 14px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 12px;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.24);
+      border: 2px solid #f59e0b; border-radius: 14px; padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 12px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.24);
     }
     .jinn-angled-box {
-      position: relative;
-      width: 54px;
-      height: 50px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, #fbbf24, #d97706);
-      border: 1.5px solid #fef08a;
-      display: grid;
-      place-items: center;
-      font-size: 27px;
-      flex-shrink: 0;
-      z-index: 3;
-      transform: rotate(12deg);
+      position: relative; width: 54px; height: 50px; border-radius: 11px;
+      background: linear-gradient(135deg, #fbbf24, #d97706); border: 1.5px solid #fef08a;
+      display: grid; place-items: center; font-size: 27px; flex-shrink: 0; z-index: 3; transform: rotate(12deg);
     }
-    .full-smoke-stream {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 2;
-    }
+    .full-smoke-stream { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
     .smoke-wisp {
-      position: absolute;
-      left: 48px;
-      top: 50%;
-      width: 48px;
-      height: 36px;
-      border-radius: 50%;
+      position: absolute; left: 48px; top: 50%; width: 48px; height: 36px; border-radius: 50%;
       background: radial-gradient(circle, rgba(255, 255, 255, 0.34) 0%, rgba(203, 213, 225, 0.16) 50%, transparent 75%);
-      filter: blur(5px);
-      opacity: 0;
-      animation: smoothSmokeFlow 5s ease-out infinite;
+      filter: blur(5px); opacity: 0; animation: smoothSmokeFlow 5s ease-out infinite;
     }
     .smoke-wisp.w1 { animation-delay: 0s; margin-top: -18px; }
     .smoke-wisp.w2 { animation-delay: 1.25s; margin-top: -24px; width: 58px; height: 42px; }
     .smoke-wisp.w3 { animation-delay: 2.5s; margin-top: -12px; width: 52px; height: 38px; }
     .smoke-wisp.w4 { animation-delay: 3.75s; margin-top: -22px; width: 62px; height: 44px; }
-
     @keyframes smoothSmokeFlow {
       0% { transform: translate3d(0px, 4px, 0) scale(0.6); opacity: 0; }
       20% { opacity: 0.75; }
       75% { transform: translate3d(180px, -10px, 0) scale(1.7); opacity: 0.35; }
       100% { transform: translate3d(320px, -18px, 0) scale(2.1); opacity: 0; }
     }
-
-    .feature-label {
-      position: relative;
-      z-index: 3;
-      font-size: 13.5px;
-      font-weight: 800;
-      font-style: italic;
-      color: #fef08a;
-      text-align: right;
-      flex: 1;
-    }
+    .feature-label { position: relative; z-index: 3; font-size: 13.5px; font-weight: 800; font-style: italic; color: #fef08a; text-align: right; flex: 1; }
 
     .pink-bar {
-      background: linear-gradient(90deg, #be185d, #db2777, #be185d);
-      color: #ffffff;
-      text-align: center;
-      font-size: 14.5px;
-      font-weight: 800;
-      padding: 9px 12px;
-      border-radius: 10px;
-      margin-bottom: 8px;
+      background: linear-gradient(90deg, #be185d, #db2777, #be185d); color: #ffffff;
+      text-align: center; font-size: 14.5px; font-weight: 800; padding: 9px 12px; border-radius: 10px; margin-bottom: 8px;
     }
 
     .lucky-card {
-      background: var(--bg-card);
-      border: 2px solid var(--red-border);
-      border-radius: 12px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      margin-bottom: 12px;
-      overflow: hidden;
+      background: var(--bg-card); border: 2px solid var(--red-border); border-radius: 12px;
+      display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 12px; overflow: hidden;
     }
     .lucky-col { padding: 11px 8px; text-align: center; }
     .lucky-col:first-child { border-right: 1.5px solid var(--red-border); }
@@ -262,87 +119,40 @@
     .final-ank-list { font-size: 12px; font-weight: 800; font-style: italic; color: #0f172a; line-height: 1.55; }
 
     .search-sync-bar {
-      background: var(--bg-card);
-      border: 2px solid var(--red-border);
-      border-radius: 12px;
-      padding: 8px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 10px;
-      width: 100%;
+      background: var(--bg-card); border: 2px solid var(--red-border); border-radius: 12px;
+      padding: 8px; display: flex; align-items: center; gap: 6px; margin-bottom: 10px; width: 100%;
     }
-    .search-input {
-      flex: 1 1 auto;
-      min-width: 0;
-      background: #ffffff;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 13.5px;
-      color: #0f172a;
-      outline: none;
-    }
-    .search-btn {
-      flex: 0 0 38px;
-      background: var(--purple-pill);
-      color: #fff;
-      border: 0;
-      border-radius: 8px;
-      height: 36px;
-      font-size: 15px;
-      cursor: pointer;
-    }
+    .search-input { flex: 1 1 auto; min-width: 0; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; font-size: 13.5px; color: #0f172a; outline: none; }
+    .search-btn { flex: 0 0 38px; background: var(--purple-pill); color: #fff; border: 0; border-radius: 8px; height: 36px; font-size: 15px; cursor: pointer; }
     .sync-badge {
-      flex: 0 0 auto;
-      background: #fff7ed;
-      border: 1.5px solid #fdba74;
-      border-radius: 999px;
-      padding: 6px 10px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #1e293b;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      white-space: nowrap;
+      flex: 0 0 auto; background: #fff7ed; border: 1.5px solid #fdba74; border-radius: 999px;
+      padding: 6px 10px; font-size: 11.5px; font-weight: 700; color: #1e293b; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
     }
     .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
 
-    .market-list {
-      border: 2px solid var(--red-border);
-      border-radius: 12px;
-      overflow: hidden;
-      background: var(--bg-card);
-      margin-bottom: 16px;
-    }
-    .market-block {
-      border-bottom: 2px solid var(--red-border);
-      padding: 12px 10px 14px;
-    }
+    .market-list { border: 2px solid var(--red-border); border-radius: 12px; overflow: hidden; background: var(--bg-card); margin-bottom: 16px; }
+    .market-block { border-bottom: 2px solid var(--red-border); padding: 12px 10px 14px; }
     .market-block:last-child { border-bottom: 0; }
     .market-block.highlight { background-color: var(--bg-highlight); }
 
-    .market-top-row {
-      display: grid;
-      grid-template-columns: 68px 1fr 68px;
-      align-items: center;
-      gap: 6px;
-      text-align: center;
+    .market-top-row { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; gap: 6px; text-align: center; }
+    .pill-btn { background: var(--purple-pill); color: #ffffff; border: 0; border-radius: 999px; padding: 7px 8px; font-size: 12px; font-weight: 700; cursor: pointer; width: 100%; }
+    .m-title { font-size: 17px; font-weight: 900; font-style: italic; color: #0f172a; text-transform: uppercase; margin: 0 0 3px; }
+
+    /* Side-by-Side Predicted Result + (Actual Live Result) */
+    .m-result-line {
+      font-size: 17.5px; font-weight: 900; color: var(--maroon); margin: 0 0 4px;
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px;
     }
-    .pill-btn {
-      background: var(--purple-pill);
-      color: #ffffff;
-      border: 0;
-      border-radius: 999px;
-      padding: 7px 10px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      width: 100%;
+    .actual-live-paren {
+      color: #15803d; background: #dcfce7; border: 1.5px solid #16a34a;
+      border-radius: 8px; padding: 1px 7px; font-size: 15px; font-weight: 900;
     }
-    .m-title { font-size: 17.5px; font-weight: 900; font-style: italic; color: #0f172a; text-transform: uppercase; margin: 0 0 2px; }
-    .m-result { font-size: 19px; font-weight: 900; color: var(--maroon); margin: 0 0 3px; }
+    .actual-wait-paren {
+      color: #64748b; background: #f1f5f9; border: 1px dashed #94a3b8;
+      border-radius: 8px; padding: 1px 7px; font-size: 12px; font-weight: 800;
+    }
+
     .m-date-tag {
       display: inline-block; background: #fef3c7; border: 1px solid #f59e0b;
       color: #78350f; border-radius: 6px; padding: 1px 8px; font-size: 11px; font-weight: 800; margin-bottom: 2px;
@@ -350,141 +160,71 @@
     .m-date-tag.live { background: #dcfce7; border-color: #16a34a; color: #14532d; }
     .m-time { font-size: 11.5px; font-weight: 800; color: var(--green-time); margin: 0; }
 
-    /* Horizontal Compact Signal Panel (Aade / Row-wise like before) */
     .signal-panel {
-      margin-top: 10px;
-      background: rgba(255, 255, 255, 0.94);
-      border: 1.5px solid #fb7185;
-      border-radius: 10px;
-      padding: 9px 10px;
-      text-align: left;
+      margin-top: 10px; background: rgba(255, 255, 255, 0.94); border: 1.5px solid #fb7185;
+      border-radius: 10px; padding: 9px 10px; text-align: left;
     }
     .sig-header-date {
-      font-size: 11px;
-      font-weight: 800;
-      color: #1e1b4b;
-      background: #fde68a;
-      padding: 4px 8px;
-      border-radius: 6px;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
+      font-size: 11px; font-weight: 800; color: #1e1b4b; background: #fde68a;
+      padding: 4px 8px; border-radius: 6px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
     }
     .sig-group { margin-bottom: 9px; }
     .sig-group:last-child { margin-bottom: 0; }
-    .sig-label {
-      font-size: 11px;
-      font-weight: 900;
-      color: var(--maroon);
-      text-transform: uppercase;
-      margin-bottom: 5px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .badge-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .sig-label { font-size: 11px; font-weight: 900; color: var(--maroon); text-transform: uppercase; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; }
 
-    .num-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 12.5px;
-      font-weight: 900;
-    }
+    .num-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 6px; font-size: 12.5px; font-weight: 900; }
     .num-chip.jodi { background: #ffe4e6; border: 1px solid #f43f5e; color: #881337; }
     .num-chip.open-pana { background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; }
     .num-chip.close-pana { background: #e0f2fe; border: 1px solid #0284c7; color: #0c4a6e; }
     .chip-sub { font-size: 10px; font-weight: 700; opacity: 0.78; }
+    .num-chip.passed { background: #dcfce7 !important; border: 2px solid #16a34a !important; color: #14532d !important; }
+    .pass-badge { background: #16a34a; color: #ffffff; font-size: 10px; font-weight: 900; padding: 1px 5px; border-radius: 4px; }
 
-    .num-chip.passed {
-      background: #dcfce7 !important;
-      border: 2px solid #16a34a !important;
-      color: #14532d !important;
-      box-shadow: 0 0 6px rgba(22, 163, 74, 0.3);
-    }
-    .pass-badge {
-      background: #16a34a;
-      color: #ffffff;
-      font-size: 10px;
-      font-weight: 900;
-      padding: 1px 5px;
-      border-radius: 4px;
-    }
+    .status-banner { background: #fff7ed; border: 1.5px solid #fb923c; color: #9a3412; border-radius: 10px; padding: 12px; text-align: center; font-size: 13px; font-weight: 700; }
 
-    .status-banner {
-      background: #fff7ed; border: 1.5px solid #fb923c; color: #9a3412;
-      border-radius: 10px; padding: 12px; text-align: center; font-size: 13px; font-weight: 700;
-    }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.68);
-      display: none; align-items: center; justify-content: center; padding: 12px; z-index: 60;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.68); display: none; align-items: center; justify-content: center; padding: 12px; z-index: 60; }
     .modal-backdrop.open { display: flex; }
-    .modal-card {
-      background: #fff7ed; border: 2.5px solid var(--red-border); border-radius: 14px;
-      width: 100%; max-width: 540px; max-height: 86vh; overflow-y: auto; padding: 14px;
-    }
-    .modal-head {
-      background: var(--pink-bar); color: #fff; padding: 10px 12px; border-radius: 8px;
-      display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 14px; margin-bottom: 10px;
-    }
+    .modal-card { background: #fff7ed; border: 2.5px solid var(--red-border); border-radius: 14px; width: 100%; max-width: 540px; max-height: 86vh; overflow-y: auto; padding: 14px; }
+    .modal-head { background: var(--pink-bar); color: #fff; padding: 10px 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 14px; margin-bottom: 10px; }
     .modal-head.green { background: #15803d; }
-    .modal-close {
-      background: #fff; color: #0f172a; border: 0; border-radius: 6px; padding: 4px 10px; font-weight: 900; cursor: pointer;
-    }
+    .modal-close { background: #fff; color: #0f172a; border: 0; border-radius: 6px; padding: 4px 10px; font-weight: 900; cursor: pointer; }
     .chart-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: center; background: #fff; }
     .chart-table th { background: var(--bg-peach); color: #0f172a; padding: 8px 6px; border: 1px solid var(--red-border); }
     .chart-table td { padding: 8px 6px; border: 1px solid #fdba74; font-weight: 800; color: #0f172a; }
-    .pass-tag-pill {
-      display: inline-block; background: #dcfce7; border: 1px solid #16a34a;
-      color: #14532d; border-radius: 5px; padding: 2px 6px; margin: 2px; font-size: 11px; font-weight: 900;
-    }
+    .pass-tag-pill { display: inline-block; background: #dcfce7; border: 1px solid #16a34a; color: #14532d; border-radius: 5px; padding: 2px 6px; margin: 2px; font-size: 11px; font-weight: 900; }
 
     .floating-refresh {
-      position: fixed; right: 14px; bottom: 16px; background: var(--blue-btn);
-      color: #ffffff; border: 1.5px solid #e0f2fe; border-radius: 999px;
-      padding: 9px 18px; font-size: 13.5px; font-weight: 800; cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28); z-index: 50;
+      position: fixed; right: 14px; bottom: 16px; background: var(--blue-btn); color: #ffffff;
+      border: 1.5px solid #e0f2fe; border-radius: 999px; padding: 9px 18px; font-size: 13.5px;
+      font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28); z-index: 50;
     }
     footer { text-align: center; font-size: 11.5px; font-weight: 700; color: #475569; margin-top: 14px; }
   </style>
 </head>
 <body>
   <div class="container">
-    <!-- Top Royal Maroon & Gold Patti -->
     <div class="logo-box">
       <div class="top-header-row">
         <button type="button" class="pass-history-btn" id="openPassModalBtn">
           <span>✅ Pass Predictions</span>
           <span class="pass-count-pill" id="passCountPill">0</span>
         </button>
-        <span class="header-date-pill" id="headerDateBadge">14 Dec 2026</span>
+        <span class="header-date-pill" id="headerDateBadge">📅 -- --- ----</span>
       </div>
       <h1 class="logo-title">
         <span class="logo-script">Taaza</span>
         <span class="logo-domain">KhaBar</span>
       </h1>
-      <div class="ist-strip">IST: <span id="istClock">--:--:--</span> · <span id="istDay">MONDAY</span> · Resets Daily at 06:00 AM IST</div>
+      <div class="ist-strip">LIVE IST: <span id="istClock">--:--:--</span> · <span id="istDay">---</span> · Forecast Resets 06:00 AM IST</div>
     </div>
 
-    <!-- Play-Store Ready Allow Sound & Notification Permission Bar -->
     <div class="perm-bar" id="permBar">
       <span>🔔 Alerts &amp; Sound: <strong id="permStatusText">Tap Allow for Chime &amp; Pass Tone</strong></span>
       <button type="button" class="allow-btn" id="allowAllBtn">Allow All</button>
     </div>
 
-    <!-- Jinn Patti with Smooth Full-Banner Smoke Stream -->
     <div class="feature-strip">
       <div class="jinn-angled-box" aria-hidden="true">🧞‍♂️</div>
       <div class="full-smoke-stream" aria-hidden="true">
@@ -493,10 +233,10 @@
         <span class="smoke-wisp w3"></span>
         <span class="smoke-wisp w4"></span>
       </div>
-      <div class="feature-label">10 Jodis + 20 Linked Panas · Locked Until 6 AM IST</div>
+      <div class="feature-label">Predicted + (Actual Live Result) · 8 Day/Night Markets</div>
     </div>
 
-    <div class="pink-bar">Daily Locked Statistical Summary (<span id="summaryDateSpan">14 Dec 2026</span>)</div>
+    <div class="pink-bar">Daily Locked Statistical Summary (Cycle: <span id="summaryDateSpan">-- --- ----</span>)</div>
     <div class="lucky-card">
       <div class="lucky-col">
         <div class="lucky-title">Golden Ank</div>
@@ -509,7 +249,7 @@
     </div>
 
     <div class="search-sync-bar">
-      <input type="text" class="search-input" id="marketSearchInput" placeholder="Search Sri Devi, Time Bazar, Kalyan…" />
+      <input type="text" class="search-input" id="marketSearchInput" placeholder="Search Sri Devi, Time Bazar, Milan, Kalyan…" />
       <button type="button" class="search-btn" id="searchBtn" title="Search">🔍</button>
       <div class="sync-badge">
         <span class="sync-dot"></span>
@@ -523,13 +263,12 @@
     </div>
 
     <footer>
-      Taaza KhaBar · Developed by SHAIKH SHAHBAZ · 8 Markets · 10 Jodis &amp; 20 Jodi-Linked Panas
+      Taaza KhaBar · Developed by SHAIKH SHAHBAZ · Predicted + (Actual Live Result)
     </footer>
   </div>
 
   <button type="button" class="floating-refresh" id="floatingRefreshBtn">Refresh</button>
 
-  <!-- Modal 1: Jodi / Panel Breakdown Modal -->
   <div class="modal-backdrop" id="chartModal">
     <div class="modal-card">
       <div class="modal-head">
@@ -540,7 +279,6 @@
     </div>
   </div>
 
-  <!-- Modal 2: Verified Live Pass Predictions History Ledger -->
   <div class="modal-backdrop" id="passModal">
     <div class="modal-card">
       <div class="modal-head green">
@@ -606,20 +344,22 @@
         playNewSignalsChime();
       }
 
-      function getFallbackIstDate() {
-        return new Intl.DateTimeFormat("en-GB", {
-          timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric"
-        }).format(new Date());
-      }
-
-      function updateTimers() {
+      // Always reflects ACTUAL live IST Date, Day & Time (updates every second)
+      function updateLiveIstClock() {
         const now = new Date();
-        $("istClock").textContent = new Intl.DateTimeFormat("en-GB", {
-          timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+        const liveDate = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric"
         }).format(now);
-        $("istDay").textContent = new Intl.DateTimeFormat("en-US", {
+        const liveTime = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true
+        }).format(now).toUpperCase();
+        const liveDay = new Intl.DateTimeFormat("en-US", {
           timeZone: "Asia/Kolkata", weekday: "long"
         }).format(now).toUpperCase();
+
+        $("headerDateBadge").textContent = `📅 ${liveDate}`;
+        $("istClock").textContent = liveTime;
+        $("istDay").textContent = liveDay;
 
         const diffSec = Math.max(0, Math.floor((Date.now() - lastSyncTimestamp) / 1000));
         $("syncAgeLabel").textContent = `${diffSec}s`;
@@ -635,9 +375,8 @@
       function renderMarkets() {
         if (!dashboardData) return;
 
-        const displayDate = dashboardData.today_date_display || getFallbackIstDate();
-        $("headerDateBadge").textContent = `📅 ${displayDate}`;
-        $("summaryDateSpan").textContent = displayDate;
+        const cycleDate = dashboardData.today_date_display || "-- --- ----";
+        $("summaryDateSpan").textContent = cycleDate;
         if (dashboardData.next_reset_ist) {
           $("nextResetLabel").textContent = dashboardData.next_reset_ist;
         }
@@ -645,15 +384,11 @@
         const passList = dashboardData.pass_history || [];
         $("passCountPill").textContent = passList.length;
 
-        const batchKey = `${displayDate}:${(dashboardData.markets || []).map((m) => (m.top_jodis || [])[0]?.value || "").join(",")}`;
-        if (prevBatchKey && prevBatchKey !== batchKey) {
-          playNewSignalsChime();
-        }
+        const batchKey = `${cycleDate}:${(dashboardData.markets || []).map((m) => (m.top_jodis || [])[0]?.value || "").join(",")}`;
+        if (prevBatchKey && prevBatchKey !== batchKey) playNewSignalsChime();
         prevBatchKey = batchKey;
 
-        if (passList.length > prevPassCount) {
-          playPassCelebrationSound();
-        }
+        if (passList.length > prevPassCount) playPassCelebrationSound();
         prevPassCount = passList.length;
 
         const query = $("marketSearchInput").value.trim().toLowerCase();
@@ -685,17 +420,14 @@
           const isHighlight = idx === 0;
           const pairs = m.jodi_pana_pairs || [];
 
-          const jodiChips = pairs.map((p) =>
-            renderChip(p.jodi, "jodi", p.jodi_passed, `${p.score_pct}%`)
-          ).join("");
+          const predStr = m.predicted_result || m.latest_result || "***-**-***";
+          const actualHtml = m.actual_live_result
+            ? `<span class="actual-live-paren">(${esc(m.actual_live_result)})</span>`
+            : `<span class="actual-wait-paren">(Live: Awaiting)</span>`;
 
-          const openPanaChips = pairs.map((p) =>
-            renderChip(p.open_pana, "open-pana", p.open_pana_passed, `(${p.open_ank})`)
-          ).join("");
-
-          const closePanaChips = pairs.map((p) =>
-            renderChip(p.close_pana, "close-pana", p.close_pana_passed, `(${p.close_ank})`)
-          ).join("");
+          const jodiChips = pairs.map((p) => renderChip(p.jodi, "jodi", p.jodi_passed, `${p.score_pct}%`)).join("");
+          const openPanaChips = pairs.map((p) => renderChip(p.open_pana, "open-pana", p.open_pana_passed, `(${p.open_ank})`)).join("");
+          const closePanaChips = pairs.map((p) => renderChip(p.close_pana, "close-pana", p.close_pana_passed, `(${p.close_ank})`)).join("");
 
           return `
             <div class="market-block ${isHighlight ? "highlight" : ""}">
@@ -703,7 +435,10 @@
                 <div><button type="button" class="pill-btn" data-chart-type="Jodi" data-market="${esc(m.market)}">Jodi</button></div>
                 <div>
                   <div class="m-title">${esc(m.market)}</div>
-                  <div class="m-result">${esc(m.latest_result)}</div>
+                  <div class="m-result-line">
+                    <span>${esc(predStr)}</span>
+                    ${actualHtml}
+                  </div>
                   <div class="m-date-tag ${m.result_is_live_today ? "live" : ""}">${esc(m.latest_date_display)}</div>
                   <div class="m-time">${esc(m.time_window)}</div>
                 </div>
@@ -715,7 +450,7 @@
                   <span>${m.result_is_live_today ? "✔ Live Verified" : "⏳ Awaiting Live"}</span>
                 </div>
                 <div class="sig-group">
-                  <div class="sig-label"><span>Top Jodis (${pairs.length})</span><span>Panel Chart Math</span></div>
+                  <div class="sig-label"><span>Top Jodis (${pairs.length})</span><span>Repeat + Cut Ank Math</span></div>
                   <div class="badge-row">${jodiChips}</div>
                 </div>
                 <div class="sig-group">
@@ -738,15 +473,11 @@
           if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
           dashboardData = await resp.json();
           lastSyncTimestamp = Date.now();
-          updateTimers();
+          updateLiveIstClock();
           renderMarkets();
         } catch (_) {
           $("finalAnkList").textContent = "Connecting…";
-          $("marketListContainer").innerHTML = `
-            <div class="status-banner">
-              Live server connection pending. Open your live Render URL in Chrome.
-            </div>
-          `;
+          $("marketListContainer").innerHTML = `<div class="status-banner">Live server connection pending. Open your live Render URL in Chrome.</div>`;
         }
       }
 
@@ -814,11 +545,8 @@
         $("permStatusText").textContent = "Chime & Pass Alerts Active";
       }
 
-      const initialDate = getFallbackIstDate();
-      $("headerDateBadge").textContent = `📅 ${initialDate}`;
-      $("summaryDateSpan").textContent = initialDate;
-      updateTimers();
-      setInterval(updateTimers, 1000);
+      updateLiveIstClock();
+      setInterval(updateLiveIstClock, 1000);
       loadDashboard();
     })();
   </script>
