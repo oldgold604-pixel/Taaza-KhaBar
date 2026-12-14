@@ -429,6 +429,25 @@
           const openPanaChips = pairs.map((p) => renderChip(p.open_pana, "open-pana", p.open_pana_passed, `(${p.open_ank})`)).join("");
           const closePanaChips = pairs.map((p) => renderChip(p.close_pana, "close-pana", p.close_pana_passed, `(${p.close_ank})`)).join("");
 
+          if (m.night_locked_waiting_day) {
+            return `
+              <div class="market-block">
+                <div class="market-top-row">
+                  <div><button type="button" class="pill-btn" disabled style="opacity:0.45;">Jodi</button></div>
+                  <div>
+                    <div class="m-title">${esc(m.market)}</div>
+                    <div class="m-result-line"><span class="actual-wait-paren">🔒 Waiting for ${esc(m.waiting_for_day_market)} Result</span></div>
+                    <div class="m-time">${esc(m.time_window)}</div>
+                  </div>
+                  <div><button type="button" class="pill-btn" disabled style="opacity:0.45;">Panel</button></div>
+                </div>
+                <div class="signal-panel" style="text-align:center;font-weight:800;font-size:12.5px;color:#78350f;">
+                  ⏳ Jaise hi <strong>${esc(m.waiting_for_day_market)}</strong> ka live result declare hoga, turant <strong>${esc(m.market)}</strong> ke 10 Jodis &amp; 20 Panas unlock ho jayenge.
+                </div>
+              </div>
+            `;
+          }
+
           return `
             <div class="market-block ${isHighlight ? "highlight" : ""}">
               <div class="market-top-row">
