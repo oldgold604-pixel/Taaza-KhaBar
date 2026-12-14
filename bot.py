@@ -1,4 +1,4 @@
-"""Telegram Bot integration for TAAZA KHABAR v17.0."""
+"""Telegram Bot integration for TAAZA KHABAR v18.0."""
 import logging
 from telegram import Update
 from telegram.ext import Application, ApplicationBuilder, CommandHandler, ContextTypes
@@ -15,15 +15,12 @@ def _format_market_summary(market_filter: str = "") -> str:
     for m in data["markets"]:
         if market_filter and market_filter.lower() not in m["market"].lower():
             continue
-        j_str = ", ".join(f"{x['value']}{'✅' if x.get('passed') else ''}" for x in m["top_jodis"])
-        op_str = ", ".join(f"{x['value']}{'✅' if x.get('passed') else ''}" for x in m["open_panas"])
-        cp_str = ", ".join(f"{x['value']}{'✅' if x.get('passed') else ''}" for x in m["close_panas"])
-        mp_str = ", ".join(f"{x['value']}{'✅' if x.get('passed') else ''}" for x in m["top_matro_panas"])
         lines.append(f"📊 *{m['market']}* (`{m['latest_result']}`)")
-        lines.append(f"  • Top Jodis ({len(m['top_jodis'])}): `{j_str}`")
-        lines.append(f"  • Open Panas ({len(m['open_panas'])}): `{op_str}`")
-        lines.append(f"  • Close Panas ({len(m['close_panas'])}): `{cp_str}`")
-        lines.append(f"  • Matro Panas ({len(m['top_matro_panas'])}): `{mp_str}`")
+        for p in m["jodi_pana_pairs"]:
+            j_mark = "✅" if p.get("jodi_passed") else ""
+            op_mark = "✅" if p.get("open_pana_passed") else ""
+            cp_mark = "✅" if p.get("close_pana_passed") else ""
+            lines.append(f"  • Jodi *{p['jodi']}*{j_mark} → Open `{p['open_pana']}`{op_mark} | Close `{p['close_pana']}`{cp_mark}")
         lines.append("")
     return "\n".join(lines)
 
