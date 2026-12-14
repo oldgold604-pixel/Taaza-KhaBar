@@ -1,4 +1,4 @@
-"""Market-Isolated Hybrid Engine — v18 Direct Frequency Jodis + v19 Panel Chart Math Panas (8-Pana Cut Family + SP/DP)."""
+"""Market-Isolated Hybrid Engine v20 — Direct Repeat Frequency + Previous Cut Ank Analysis for Jodis + Panel Chart Math for 20 Linked Panas."""
 import csv
 import hashlib
 import io
@@ -23,7 +23,7 @@ def connect() -> sqlite3.Connection:
     return con
 
 
-# --- Matka Panel Chart Math Helpers (Used for Open & Close Panas) ---
+# --- Matka Panel Chart Math Helpers ---
 
 def _matka_digit_rank(d: int) -> int:
     """In Matka Panel Charts, 0 is highest (1 < 2 < 3 < 4 < 5 < 6 < 7 < 8 < 9 < 0)."""
@@ -379,14 +379,19 @@ def ingest_feed_payload(raw_text: str, default_market: str = "") -> dict:
 
 def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_name: str) -> dict:
     """
-    HYBRID ENGINE:
-    1. Top 10 Jodis -> v18 Direct Frequency + Multi-Horizon Recency + Weekday/Season Math.
-    2. 20 Linked Panas (10 Open + 10 Close) -> v19 Panel Chart Math (Strict 1..9,0 order + 8-Pana Cut Family + SP/DP priority)
-       strictly linked to each Jodi's Open Ank and Close Ank.
+    HYBRID ENGINE v20:
+    1. Top 10 Jodis:
+       - Primary driver: Direct Repeat Frequency + Multi-Horizon Recency (Prev Day, 7d, 30d, 5Y, 10Y, Same Weekday).
+       - Secondary boost: Previous Data Cut Ank (+5 mod 10) analysis — boosts repeat Jodis whose Open/Close Ank
+         matches the active Cut Anks from recent & previous-day results.
+    2. 20 Linked Panas (10 Open + 10 Close):
+       - Strictly linked to each Jodi's Open Ank & Close Ank using Panel Chart Math
+         (1..9,0 order + 8-Pana Cut Family + SP/DP priority).
     """
     if not prior_rows:
         return {"top_jodis": [], "jodi_pana_pairs": []}
 
+    ordered = sorted(prior_rows, key=lambda r: r["draw_date"])
     target_wd = target_date.weekday()
     target_mmdd = target_date.strftime("%m-%d")
     cutoff_7d = (target_date - timedelta(days=7)).isoformat()
@@ -394,15 +399,19 @@ def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_na
     cutoff_5y = (target_date - timedelta(days=365 * 5)).isoformat()
     cutoff_10y = (target_date - timedelta(days=365 * 10)).isoformat()
 
-    # v18 Direct Frequency scores for Jodis
-    jodi_scores = defaultdict(float)
+    # 1. Direct Repeat Frequency & Recency scores for Jodis
+    jodi_repeat_scores = defaultdict(float)
     jodi_counts = Counter()
 
-    # v19 Panel Chart Math scores (Exact + 8-Pana Cut Family) for Open & Close Panas
+    # 2. Previous Data Cut Ank scores (Open Cut & Close Cut)
+    cut_open_scores = defaultdict(float)
+    cut_close_scores = defaultdict(float)
+
+    # 3. Panel Chart Math scores (Exact + 8-Pana Cut Family) for Open & Close Panas
     open_pana_scores = defaultdict(float)
     close_pana_scores = defaultdict(float)
 
-    for r in prior_rows:
+    for r in ordered:
         d_str = r["draw_date"]
         if d_str < cutoff_10y:
             continue
@@ -422,12 +431,18 @@ def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_na
         season_w = 1.5 if d_obj.strftime("%m-%d") == target_mmdd else 1.0
         weight = horizon_w * weekday_w * season_w
 
-        # 1. Direct Jodi Frequency scoring (v18 math)
         j = r["jodi"]
-        jodi_scores[j] += weight
+        oa, ca = int(j[0]), int(j[1])
+
+        # Direct Repeat Frequency (primary)
+        jodi_repeat_scores[j] += weight
         jodi_counts[j] += 1
 
-        # 2. Pana & 8-Pana Cut Family scoring (v19 math)
+        # Previous Data Cut Ank accumulation (secondary)
+        cut_open_scores[cut_ank(oa)] += weight
+        cut_close_scores[cut_ank(ca)] += weight
+
+        # Pana & 8-Pana Cut Family scoring
         op = normalize_matka_pana(r["open_pana"])
         cp = normalize_matka_pana(r["close_pana"])
         open_pana_scores[op] += weight * 1.5
@@ -438,7 +453,30 @@ def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_na
         for fam_p in pana_cut_family(cp):
             close_pana_scores[fam_p] += weight * 0.35
 
-    ranked_jodis = sorted(jodi_scores.items(), key=lambda x: (-x[1], x[0]))[:10]
+    # Previous-day Cut Ank carry boost (yesterday's Open/Close Cut Anks)
+    prev_row = ordered[-1]
+    prev_cut_oa = cut_ank(int(prev_row["jodi"][0]))
+    prev_cut_ca = cut_ank(int(prev_row["jodi"][1]))
+    cut_open_scores[prev_cut_oa] += 2.2
+    cut_close_scores[prev_cut_ca] += 2.2
+
+    # Normalize Cut Ank scores so they enhance repeat Jodis without overriding direct repeat leaders
+    max_cut_o = max(cut_open_scores.values()) if cut_open_scores else 1.0
+    max_cut_c = max(cut_close_scores.values()) if cut_close_scores else 1.0
+    max_rep = max(jodi_repeat_scores.values()) if jodi_repeat_scores else 1.0
+
+    final_jodi_scores = {}
+    for j, rep_sc in jodi_repeat_scores.items():
+        oa, ca = int(j[0]), int(j[1])
+        cut_bonus = (
+            (cut_open_scores[oa] / max(0.01, max_cut_o)) * 0.18
+            + (cut_close_scores[ca] / max(0.01, max_cut_c)) * 0.18
+        ) * max_rep
+        # Direct repeat count bonus + Cut Ank alignment
+        repeat_bonus = jodi_counts[j] * 0.35
+        final_jodi_scores[j] = rep_sc + repeat_bonus + cut_bonus
+
+    ranked_jodis = sorted(final_jodi_scores.items(), key=lambda x: (-x[1], x[0]))[:10]
     max_j = ranked_jodis[0][1] if ranked_jodis else 1.0
 
     top_jodis = []
@@ -458,7 +496,7 @@ def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_na
         oa = int(j[0])
         ca = int(j[1])
 
-        # Select Open Pana for Jodi's first digit using v19 Panel Chart Math (SP priority + Cut Family score)
+        # Open Pana linked to Jodi's first digit (Panel Chart Math: SP priority + 8-Pana Cut Family)
         op_pool = sorted(
             VALID_PANAS_BY_ANK[oa],
             key=lambda p: (
@@ -469,7 +507,7 @@ def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_na
         chosen_open = next((p for p in op_pool if p not in used_open), op_pool[0])
         used_open.add(chosen_open)
 
-        # Select Close Pana for Jodi's second digit using v19 Panel Chart Math (SP priority + Cut Family score)
+        # Close Pana linked to Jodi's second digit (Panel Chart Math: SP priority + 8-Pana Cut Family)
         cp_pool = sorted(
             VALID_PANAS_BY_ANK[ca],
             key=lambda p: (
