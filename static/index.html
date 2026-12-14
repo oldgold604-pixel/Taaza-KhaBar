@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
   <meta name="theme-color" content="#7f1d1d" />
-  <title>Taaza KhaBar — Daily 6AM Locked Signals &amp; Live Pass Engine</title>
+  <title>Taaza KhaBar — 10 Jodis &amp; 20 Jodi-Linked Panas</title>
   <style>
     :root {
       --bg-peach: #ffcc99;
@@ -137,7 +137,7 @@
       color: #fde68a;
     }
 
-    /* Allow Permissions & Sound Strip (Play Store Ready) */
+    /* Allow Permissions & Sound Strip */
     .perm-bar {
       background: #fffbeb;
       border: 1.5px solid #f59e0b;
@@ -163,9 +163,7 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .allow-btn.granted {
-      background: #16a34a;
-    }
+    .allow-btn.granted { background: #16a34a; }
 
     /* Jinn Patti with Smooth Full-Banner Smoke Stream */
     .feature-strip {
@@ -229,7 +227,7 @@
     .feature-label {
       position: relative;
       z-index: 3;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 800;
       font-style: italic;
       color: #fef08a;
@@ -354,7 +352,7 @@
 
     .signal-panel {
       margin-top: 10px;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       border: 1.5px solid #fb7185;
       border-radius: 10px;
       padding: 9px 10px;
@@ -374,32 +372,47 @@
       gap: 6px;
       flex-wrap: wrap;
     }
-    .sig-group { margin-bottom: 8px; }
-    .sig-group:last-child { margin-bottom: 0; }
-    .sig-label {
-      font-size: 11px;
-      font-weight: 900;
-      color: var(--maroon);
-      text-transform: uppercase;
-      margin-bottom: 4px;
+
+    /* Jodi + Linked Open Pana & Close Pana Rows */
+    .jodi-pair-row {
       display: flex;
+      align-items: center;
       justify-content: space-between;
+      gap: 6px;
+      padding: 5px 6px;
+      margin-bottom: 5px;
+      border-radius: 8px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      flex-wrap: wrap;
     }
-    .badge-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .jodi-pair-row:last-child { margin-bottom: 0; }
+
+    .pair-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .pair-role-tag {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #64748b;
+      text-transform: uppercase;
+    }
+
     .num-chip {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 4px 8px;
+      padding: 3px 7px;
       border-radius: 6px;
       font-size: 12.5px;
-      font-weight: 800;
+      font-weight: 900;
     }
     .num-chip.jodi { background: #ffe4e6; border: 1px solid #f43f5e; color: #881337; }
     .num-chip.open-pana { background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; }
     .num-chip.close-pana { background: #e0f2fe; border: 1px solid #0284c7; color: #0c4a6e; }
-    .num-chip.matro { background: #ede9fe; border: 1px solid #7c3aed; color: #4c1d95; }
-    .chip-pct { font-size: 10px; font-weight: 700; opacity: 0.85; }
 
     .num-chip.passed {
       background: #dcfce7 !important;
@@ -489,7 +502,7 @@
         <span class="smoke-wisp w3"></span>
         <span class="smoke-wisp w4"></span>
       </div>
-      <div class="feature-label">10Y·5Y·Monthly·Weekly Engine · Locked Until 6 AM IST</div>
+      <div class="feature-label">10 Jodis + 20 Linked Panas · Locked Until 6 AM IST</div>
     </div>
 
     <div class="pink-bar">Daily Locked Statistical Summary (<span id="summaryDateSpan">14 Dec 2026</span>)</div>
@@ -505,7 +518,7 @@
     </div>
 
     <div class="search-sync-bar">
-      <input type="text" class="search-input" id="marketSearchInput" placeholder="Search market (Kalyan, Milan…)" />
+      <input type="text" class="search-input" id="marketSearchInput" placeholder="Search Sri Devi, Time Bazar, Kalyan…" />
       <button type="button" class="search-btn" id="searchBtn" title="Search">🔍</button>
       <div class="sync-badge">
         <span class="sync-dot"></span>
@@ -513,23 +526,23 @@
       </div>
     </div>
 
-    <div class="pink-bar">Locked Daily Signals (Next Reset: <span id="nextResetLabel">06:00 AM IST</span>)</div>
+    <div class="pink-bar">10 Jodis &amp; 20 Linked Panas (Next Reset: <span id="nextResetLabel">06:00 AM IST</span>)</div>
     <div id="marketListContainer">
       <div class="status-banner">Loading locked 6:00 AM IST market signals…</div>
     </div>
 
     <footer>
-      Taaza KhaBar · Developed by SHAIKH SHAHBAZ · 6:00 AM IST Locked Cycle &amp; Live Pass Engine
+      Taaza KhaBar · Developed by SHAIKH SHAHBAZ · 8 Markets · 10 Jodis &amp; 20 Jodi-Linked Panas
     </footer>
   </div>
 
   <button type="button" class="floating-refresh" id="floatingRefreshBtn">Refresh</button>
 
-  <!-- Modal 1: Jodi / Panel Chart Modal -->
+  <!-- Modal 1: Jodi / Panel Breakdown Modal -->
   <div class="modal-backdrop" id="chartModal">
     <div class="modal-card">
       <div class="modal-head">
-        <span id="chartModalTitle">Market Chart</span>
+        <span id="chartModalTitle">Market Breakdown</span>
         <button type="button" class="modal-close" id="closeChartModal">X</button>
       </div>
       <div id="chartModalBody"></div>
@@ -558,7 +571,6 @@
       const $ = (id) => document.getElementById(id);
       const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-      // Pleasant Web Audio API chimes (no external MP3 file needed)
       function playTone(freq, duration, delay = 0, type = "sine", gainVal = 0.14) {
         if (!soundEnabled) return;
         try {
@@ -578,28 +590,24 @@
         } catch (_) {}
       }
 
-      // Attractive multi-note chime when daily numbers are generated
       function playNewSignalsChime() {
-        playTone(587.33, 0.18, 0.00, "triangle", 0.15); // D5
-        playTone(783.99, 0.20, 0.14, "triangle", 0.15); // G5
-        playTone(987.77, 0.28, 0.28, "sine", 0.16);     // B5
+        playTone(587.33, 0.18, 0.00, "triangle", 0.15);
+        playTone(783.99, 0.20, 0.14, "triangle", 0.15);
+        playTone(987.77, 0.28, 0.28, "sine", 0.16);
       }
 
-      // Bright uplifting celebration chord when a number PASSES
       function playPassCelebrationSound() {
-        playTone(523.25, 0.18, 0.00, "sine", 0.16); // C5
-        playTone(659.25, 0.18, 0.12, "sine", 0.16); // E5
-        playTone(783.99, 0.20, 0.24, "sine", 0.17); // G5
-        playTone(1046.50, 0.36, 0.36, "triangle", 0.18); // C6
+        playTone(523.25, 0.18, 0.00, "sine", 0.16);
+        playTone(659.25, 0.18, 0.12, "sine", 0.16);
+        playTone(783.99, 0.20, 0.24, "sine", 0.17);
+        playTone(1046.50, 0.36, 0.36, "triangle", 0.18);
       }
 
       async function requestAllowAllPermissions() {
         soundEnabled = true;
         localStorage.setItem("tk_sound_allowed", "1");
         if ("Notification" in window && Notification.permission === "default") {
-          try {
-            await Notification.requestPermission();
-          } catch (_) {}
+          try { await Notification.requestPermission(); } catch (_) {}
         }
         $("allowAllBtn").textContent = "✔ Allowed";
         $("allowAllBtn").classList.add("granted");
@@ -626,9 +634,9 @@
         $("syncAgeLabel").textContent = `${diffSec}s`;
       }
 
-      function renderChip(item, cls) {
-        const passHtml = item.passed ? `<span class="pass-badge">✔ PASS</span>` : `<span class="chip-pct">${item.score_pct}%</span>`;
-        return `<span class="num-chip ${cls} ${item.passed ? "passed" : ""}">${esc(item.value)} ${passHtml}</span>`;
+      function renderChip(value, cls, passed) {
+        const passHtml = passed ? `<span class="pass-badge">✔ PASS</span>` : "";
+        return `<span class="num-chip ${cls} ${passed ? "passed" : ""}">${esc(value)} ${passHtml}</span>`;
       }
 
       function renderMarkets() {
@@ -682,10 +690,21 @@
 
         $("marketListContainer").innerHTML = `<div class="market-list">` + markets.map((m, idx) => {
           const isHighlight = idx === 0;
-          const jChips = (m.top_jodis || []).map((x) => renderChip(x, "jodi")).join("");
-          const opChips = (m.open_panas || []).map((x) => renderChip(x, "open-pana")).join("");
-          const cpChips = (m.close_panas || []).map((x) => renderChip(x, "close-pana")).join("");
-          const mpChips = (m.top_matro_panas || []).map((x) => renderChip(x, "matro")).join("");
+          const pairs = m.jodi_pana_pairs || [];
+          const pairRowsHtml = pairs.map((p, pIdx) => `
+            <div class="jodi-pair-row">
+              <div class="pair-group">
+                <span class="pair-role-tag">#${pIdx + 1} Jodi</span>
+                ${renderChip(p.jodi, "jodi", p.jodi_passed)}
+              </div>
+              <div class="pair-group">
+                <span class="pair-role-tag">Open(${esc(p.open_ank)})</span>
+                ${renderChip(p.open_pana, "open-pana", p.open_pana_passed)}
+                <span class="pair-role-tag">Close(${esc(p.close_ank)})</span>
+                ${renderChip(p.close_pana, "close-pana", p.close_pana_passed)}
+              </div>
+            </div>
+          `).join("");
 
           return `
             <div class="market-block ${isHighlight ? "highlight" : ""}">
@@ -702,24 +721,9 @@
               <div class="signal-panel">
                 <div class="sig-header-date">
                   <span>📅 Cycle: ${esc(m.forecast_date_display)} (Locked to 6 AM IST)</span>
-                  <span>${m.result_is_live_today ? "✔ Live Verified" : "⏳ Awaiting Live"}</span>
+                  <span>10 Jodis · 20 Panas</span>
                 </div>
-                <div class="sig-group">
-                  <div class="sig-label"><span>Top Jodis (${m.top_jodis.length})</span><span>10Y·5Y·Monthly·Weekly</span></div>
-                  <div class="badge-row">${jChips}</div>
-                </div>
-                <div class="sig-group">
-                  <div class="sig-label"><span>Open Panas (${m.open_panas.length})</span><span>High Confidence</span></div>
-                  <div class="badge-row">${opChips}</div>
-                </div>
-                <div class="sig-group">
-                  <div class="sig-label"><span>Close Panas (${m.close_panas.length})</span><span>High Confidence</span></div>
-                  <div class="badge-row">${cpChips}</div>
-                </div>
-                <div class="sig-group">
-                  <div class="sig-label"><span>Matro Panas (${m.top_matro_panas.length})</span><span>Pana-Jodi Pairs</span></div>
-                  <div class="badge-row">${mpChips}</div>
-                </div>
+                ${pairRowsHtml}
               </div>
             </div>
           `;
@@ -750,20 +754,20 @@
         const type = btn.getAttribute("data-chart-type");
         const marketName = btn.getAttribute("data-market");
         const mObj = (dashboardData.markets || []).find((x) => x.market === marketName);
-        $("chartModalTitle").textContent = `${marketName.toUpperCase()} — ${type} (${mObj?.forecast_date_display || ""})`;
+        $("chartModalTitle").textContent = `${marketName.toUpperCase()} — ${type} & Linked Panas`;
 
-        const list = type === "Jodi" ? (mObj?.top_jodis || []) : (mObj?.open_panas || []);
-        const rows = list.map((item, i) => `
+        const pairs = mObj?.jodi_pana_pairs || [];
+        const rows = pairs.map((p, i) => `
           <tr>
             <td>#${i + 1}</td>
-            <td>${esc(item.value)} ${item.passed ? "✅ PASS" : ""}</td>
-            <td>${item.count}x</td>
-            <td>${item.score_pct}%</td>
+            <td>${esc(p.jodi)} ${p.jodi_passed ? "✅ PASS" : ""}</td>
+            <td>${esc(p.open_pana)} ${p.open_pana_passed ? "✅ PASS" : ""}</td>
+            <td>${esc(p.close_pana)} ${p.close_pana_passed ? "✅ PASS" : ""}</td>
           </tr>
         `).join("");
         $("chartModalBody").innerHTML = `
           <table class="chart-table">
-            <thead><tr><th>Rank</th><th>${esc(type)}</th><th>Hits</th><th>Confidence</th></tr></thead>
+            <thead><tr><th>#</th><th>Jodi</th><th>Open Pana</th><th>Close Pana</th></tr></thead>
             <tbody>${rows}</tbody>
           </table>
         `;
