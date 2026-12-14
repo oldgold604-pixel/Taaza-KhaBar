@@ -1,4 +1,4 @@
-"""Market-Isolated Hybrid Engine v22 — Live IST Date Fix + Adjacent Market Result Match + Predicted (Actual) Display."""
+"""Market-Isolated Hybrid Engine v23 — Direct Live Result Fetch (No Stale Cache) + Day-to-Night Unlock Gate."""
 import csv
 import hashlib
 import io
@@ -13,6 +13,25 @@ from datetime import date, datetime, timedelta
 import httpx
 
 from config import CYCLE_RESET_HOUR_IST, DB_PATH, IST, MARKETS, SERPER_API_KEY, TIMEZONE_NAME
+
+# Direct live result page URLs (avoids stale Google Search snippet cache)
+DIRECT_LIVE_URLS = {
+    "Sri Devi Day": ["https://kalyanchart.co.in/sridevi-panel-chart.php", "https://sridevibazar.com/"],
+    "Sri Devi Night": ["https://kalyanchart.co.in/sridevi-night-panel-chart.php"],
+    "Time Bazar Day": ["https://kalyanchart.co.in/time-bazar-panel-chart.php"],
+    "Time Bazar Night": ["https://kalyanchart.co.in/time-bazar-night-panel-chart.php"],
+    "Milan Day": ["https://kalyanchart.co.in/milan-day-panel-chart.php"],
+    "Milan Night": ["https://kalyanchart.co.in/milan-night-panel-chart.php"],
+    "Kalyan Day": ["https://kalyanchart.co.in/kalyan-panel-chart.php"],
+    "Kalyan Night": ["https://kalyanchart.co.in/kalyan-night-panel-chart.php"],
+}
+
+NIGHT_TO_DAY_PAIR = {
+    "Sri Devi Night": "Sri Devi Day",
+    "Time Bazar Night": "Time Bazar Day",
+    "Milan Night": "Milan Day",
+    "Kalyan Night": "Kalyan Day",
+}
 
 
 def connect() -> sqlite3.Connection:
@@ -170,7 +189,7 @@ def init_db() -> None:
         con.commit()
 
 
-def save_draw(draw_date: str, platform: str, open_pana: str, close_pana: str, source: str = "serper_live") -> dict:
+def save_draw(draw_date: str, platform: str, open_pana: str, close_pana: str, source: str = "direct_live") -> dict:
     clean_date = date.fromisoformat(draw_date.strip()).isoformat()
     clean_market = " ".join(platform.strip().split())
     if len(clean_market) < 2:
@@ -203,22 +222,21 @@ def save_draw(draw_date: str, platform: str, open_pana: str, close_pana: str, so
     return {"market": clean_market, "date": clean_date, "open_pana": op, "close_pana": cp, **derived}
 
 
-# --- Strict Adjacent Market-Specific Live Result Fetcher (Prevents Cross-Market Result Leaks) ---
+# --- Direct Live Page Scraper + Exact-Date Serper Fallback (Zero Stale Cache Bug) ---
+
+TAG_STRIP_RE = re.compile(r"<[^>]+>")
+TRIPLE_RE = re.compile(r"\b(?P<open>\d{3})-(?P<jodi>\d{2})-(?P<close>\d{3})\b")
+
 
 def _extract_adjacent_market_result(m_name: str, session: str, text_block: str) -> tuple[str, str, str] | None:
-    """
-    Finds XXX-XX-XXX ONLY when it appears immediately after the exact market name (within 45 chars),
-    preventing Time Bazar from ever picking up Sri Devi's result on multi-market pages.
-    """
     base = m_name.lower().replace(" day", "").replace(" night", "").strip()
     if session == "night":
         name_pat = rf"{re.escape(base)}\s+night"
     else:
-        # Match either "<base> day" or "<base>" NOT followed by "night"
         name_pat = rf"{re.escape(base)}(?:\s+day)?(?!\s+night)"
 
     pattern = re.compile(
-        rf"\b{name_pat}\b[^0-9]{{0,45}}(?P<open>\d{{3}})-(?P<jodi>\d{{2}})-(?P<close>\d{{3}})\b",
+        rf"\b{name_pat}\b[^0-9]{{0,55}}(?P<open>\d{{3}})-(?P<jodi>\d{{2}})-(?P<close>\d{{3}})\b",
         re.IGNORECASE,
     )
     for m in pattern.finditer(text_block):
@@ -228,13 +246,31 @@ def _extract_adjacent_market_result(m_name: str, session: str, text_block: str) 
     return None
 
 
-async def sync_live_results_via_serper() -> dict:
-    if not SERPER_API_KEY:
-        return {"checked": 0, "updated": 0}
+async def _fetch_direct_live_result(client: httpx.AsyncClient, m_name: str, session: str) -> tuple[str, str, str] | None:
+    urls = DIRECT_LIVE_URLS.get(m_name, [])
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36",
+        "Cache-Control": "no-cache",
+    }
+    for url in urls:
+        try:
+            resp = await client.get(url, headers=headers, follow_redirects=True)
+            if resp.status_code != 200:
+                continue
+            plain = re.sub(r"\s+", " ", TAG_STRIP_RE.sub(" ", resp.text))
+            # Check the top "Today's Result" section (first 3500 chars)
+            found = _extract_adjacent_market_result(m_name, session, plain[:3500])
+            if found:
+                return found
+        except Exception:
+            continue
+    return None
 
+
+async def sync_live_results_via_serper() -> dict:
     now_ist = datetime.now(IST)
     cycle_d = get_active_cycle_date(now_ist)
-    date_tokens = [
+    exact_date_tokens = [
         cycle_d.strftime("%d %B %Y").lower(),
         cycle_d.strftime("%d %b %Y").lower(),
         cycle_d.strftime("%d-%m-%Y"),
@@ -247,12 +283,24 @@ async def sync_live_results_via_serper() -> dict:
         for cfg in MARKETS:
             m_name = cfg["name"]
             session = cfg.get("session", "day")
-            query = f'"{m_name}" matka result {cycle_d.strftime("%d %B %Y")}'
+
+            # 1. Primary: Direct live fetch from real chart page (no stale Google cache)
+            direct_hit = await _fetch_direct_live_result(client, m_name, session)
+            if direct_hit:
+                op, jodi, cp = direct_hit
+                save_draw(cycle_d.isoformat(), m_name, op, cp, source="direct_live")
+                updated_markets.append(f"{m_name}:{op}-{jodi}-{cp}(direct)")
+                continue
+
+            # 2. Secondary Fallback: Serper ONLY if exact cycle date string is present in snippet
+            if not SERPER_API_KEY:
+                continue
+            query = f'"{m_name}" "{cycle_d.strftime("%d/%m/%Y")}" OR "{cycle_d.strftime("%d-%m-%Y")}" matka result'
             try:
                 resp = await client.post(
                     "https://google.serper.dev/search",
                     headers={"X-API-KEY": SERPER_API_KEY, "Content-Type": "application/json"},
-                    json={"q": query, "gl": "in", "hl": "en", "num": 6},
+                    json={"q": query, "gl": "in", "hl": "en", "num": 5},
                 )
                 if resp.status_code != 200:
                     continue
@@ -265,15 +313,14 @@ async def sync_live_results_via_serper() -> dict:
 
                 for text_block in candidates:
                     lower_block = text_block.lower()
-                    has_date_ref = any(tok in lower_block for tok in date_tokens) or ("today" in lower_block or "live" in lower_block)
-                    if not has_date_ref:
+                    # STRICT: Require exact cycle date token (never accept generic "today"/"live")
+                    if not any(tok in lower_block for tok in exact_date_tokens):
                         continue
-
                     found = _extract_adjacent_market_result(m_name, session, text_block)
                     if found:
                         op, jodi, cp = found
                         save_draw(cycle_d.isoformat(), m_name, op, cp, source="serper_live")
-                        updated_markets.append(f"{m_name}:{op}-{jodi}-{cp}")
+                        updated_markets.append(f"{m_name}:{op}-{jodi}-{cp}(serper)")
                         break
             except Exception:
                 continue
@@ -371,7 +418,7 @@ def ingest_feed_payload(raw_text: str, default_market: str = "") -> dict:
     return {"inserted": inserted, "skipped": skipped}
 
 
-def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_name: str) -> dict:
+def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_name: str, day_live_row: dict | None = None) -> dict:
     if not prior_rows:
         return {"top_jodis": [], "jodi_pana_pairs": [], "real_data_count": 0}
 
@@ -435,6 +482,16 @@ def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_na
     prev_row = ordered[-1]
     cut_open_scores[cut_ank(int(prev_row["jodi"][0]))] += 2.2
     cut_close_scores[cut_ank(int(prev_row["jodi"][1]))] += 2.2
+
+    # For Night markets: boost using today's declared Day result & its Cut Anks
+    if day_live_row:
+        d_oa, d_ca = int(day_live_row["jodi"][0]), int(day_live_row["jodi"][1])
+        cut_open_scores[cut_ank(d_oa)] += 3.0
+        cut_close_scores[cut_ank(d_ca)] += 3.0
+        for fam_p in pana_cut_family(day_live_row["open_pana"]):
+            open_pana_scores[fam_p] += 1.2
+        for fam_p in pana_cut_family(day_live_row["close_pana"]):
+            close_pana_scores[fam_p] += 1.2
 
     max_cut_o = max(cut_open_scores.values()) if cut_open_scores else 1.0
     max_cut_c = max(cut_close_scores.values()) if cut_close_scores else 1.0
@@ -503,7 +560,7 @@ def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_na
     }
 
 
-def _get_locked_cycle_forecast(con: sqlite3.Connection, m_name: str, prior_rows: list, cycle_date: date) -> dict:
+def _get_locked_cycle_forecast(con: sqlite3.Connection, m_name: str, prior_rows: list, cycle_date: date, day_live_row: dict | None = None) -> dict:
     iso_cycle = cycle_date.isoformat()
     row = con.execute(
         "SELECT jodis_json, pairs_json FROM daily_forecasts WHERE cycle_date=? AND platform=?",
@@ -519,7 +576,7 @@ def _get_locked_cycle_forecast(con: sqlite3.Connection, m_name: str, prior_rows:
             "is_new_cycle_batch": False,
         }
 
-    generated = _compute_jodi_linked_forecast(prior_rows, target_date=cycle_date, market_name=m_name)
+    generated = _compute_jodi_linked_forecast(prior_rows, target_date=cycle_date, market_name=m_name, day_live_row=day_live_row)
     now_iso = datetime.now(IST).isoformat(timespec="seconds")
     con.execute(
         """INSERT INTO daily_forecasts (cycle_date, platform, jodis_json, pairs_json, created_at_ist)
@@ -536,7 +593,7 @@ def _get_locked_cycle_forecast(con: sqlite3.Connection, m_name: str, prior_rows:
     return {**generated, "is_new_cycle_batch": True}
 
 
-def _evaluate_market_cycle_and_pass(con: sqlite3.Connection, m_name: str, m_rows: list, cycle_date: date) -> dict:
+def _evaluate_market_cycle_and_pass(con: sqlite3.Connection, m_name: str, m_rows: list, cycle_date: date, day_live_row: dict | None = None) -> dict:
     ordered = sorted(m_rows, key=lambda r: (r["draw_date"], r["id"]))
     iso_cycle = cycle_date.isoformat()
 
@@ -545,8 +602,27 @@ def _evaluate_market_cycle_and_pass(con: sqlite3.Connection, m_name: str, m_rows
         None,
     )
 
+    # DAY-TO-NIGHT GATE: If this is a Night market and paired Day market has NO live result yet, lock Night prediction!
+    paired_day = NIGHT_TO_DAY_PAIR.get(m_name)
+    if paired_day and not day_live_row:
+        return {
+            "night_locked_waiting_day": True,
+            "waiting_for_day_market": paired_day,
+            "predicted_result": "WAITING DAY",
+            "actual_live_result": None,
+            "latest_result": "WAITING DAY",
+            "latest_date_display": f"Waiting for {paired_day} Live Result",
+            "result_is_live_today": False,
+            "forecast_date_display": cycle_date.strftime("%d %b %Y"),
+            "newly_passed_today": False,
+            "top_jodis": [],
+            "jodi_pana_pairs": [],
+            "is_new_cycle_batch": False,
+            "pass_events": [],
+        }
+
     prior_rows = [r for r in ordered if r["draw_date"] < iso_cycle]
-    forecast = _get_locked_cycle_forecast(con, m_name, prior_rows, cycle_date)
+    forecast = _get_locked_cycle_forecast(con, m_name, prior_rows, cycle_date, day_live_row=day_live_row)
 
     for item in forecast["top_jodis"]:
         item["passed"] = False
@@ -622,6 +698,8 @@ def _evaluate_market_cycle_and_pass(con: sqlite3.Connection, m_name: str, m_rows
             })
 
     return {
+        "night_locked_waiting_day": False,
+        "waiting_for_day_market": None,
         "predicted_result": predicted_result_str,
         "actual_live_result": actual_live_result,
         "latest_result": actual_live_result or predicted_result_str,
@@ -640,6 +718,7 @@ def build_dashboard_payload() -> dict:
 
         now_ist = datetime.now(IST)
         cycle_d = get_active_cycle_date(now_ist)
+        iso_cycle = cycle_d.isoformat()
         next_6am = datetime.combine(cycle_d + timedelta(days=1), datetime.min.time(), tzinfo=IST).replace(hour=CYCLE_RESET_HOUR_IST)
 
         jodi_scores = defaultdict(float)
@@ -651,6 +730,18 @@ def build_dashboard_payload() -> dict:
         for r in all_rows:
             by_market[r["platform"]].append(r)
 
+        # Find today's live Day results to unlock paired Night markets
+        day_live_map = {}
+        for cfg in MARKETS:
+            if cfg.get("session") == "day":
+                m_name = cfg["name"]
+                live_row = next(
+                    (r for r in reversed(by_market.get(m_name, [])) if r["draw_date"] == iso_cycle and r["source"] != "auto_archive"),
+                    None,
+                )
+                if live_row:
+                    day_live_map[m_name] = live_row
+
         market_cards = []
         all_pass_history = []
         any_new_batch = False
@@ -659,7 +750,10 @@ def build_dashboard_payload() -> dict:
         for cfg in MARKETS:
             m_name = cfg["name"]
             m_rows = by_market.get(m_name, [])
-            eval_data = _evaluate_market_cycle_and_pass(con, m_name, m_rows, cycle_date=cycle_d)
+            paired_day = NIGHT_TO_DAY_PAIR.get(m_name)
+            day_live_row = day_live_map.get(paired_day) if paired_day else None
+
+            eval_data = _evaluate_market_cycle_and_pass(con, m_name, m_rows, cycle_date=cycle_d, day_live_row=day_live_row)
             if eval_data.get("is_new_cycle_batch"):
                 any_new_batch = True
             if eval_data.get("newly_passed_today"):
