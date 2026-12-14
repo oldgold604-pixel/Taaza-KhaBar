@@ -1,7 +1,8 @@
-"""Market-Isolated Engine — 10 Jodis + 20 Jodi-Linked Panas (Open & Close) + Sri Devi & Time Bazar."""
+"""Market-Isolated Panel Chart Math Engine — Cut/Total/Diff + Pana-Family + 10 Jodis & 20 Linked Panas."""
 import csv
 import hashlib
 import io
+import itertools
 import json
 import re
 import sqlite3
@@ -22,6 +23,21 @@ def connect() -> sqlite3.Connection:
     return con
 
 
+# --- Authentic Matka Panel Chart Mathematics ---
+
+def _matka_digit_rank(d: int) -> int:
+    """In Matka Panel Charts, 0 is highest (1 < 2 < 3 < 4 < 5 < 6 < 7 < 8 < 9 < 0)."""
+    return 10 if d == 0 else d
+
+
+def normalize_matka_pana(pana: str) -> str:
+    s = str(pana).strip().zfill(3)
+    if len(s) != 3 or not s.isdigit():
+        raise ValueError("Pana must be exactly 3 digits (000-999).")
+    digits = sorted((int(ch) for ch in s), key=_matka_digit_rank)
+    return "".join(str(d) for d in digits)
+
+
 def ank_from_pana(pana: str) -> str:
     s = str(pana).strip().zfill(3)
     if len(s) != 3 or not s.isdigit():
@@ -29,9 +45,61 @@ def ank_from_pana(pana: str) -> str:
     return str(sum(int(ch) for ch in s) % 10)
 
 
+def cut_ank(ank: int) -> int:
+    """Matka Cut rule: 1<->6, 2<->7, 3<->8, 4<->9, 5<->0."""
+    return (ank + 5) % 10
+
+
+def jodi_total(jodi: str) -> int:
+    return (int(jodi[0]) + int(jodi[1])) % 10
+
+
+def jodi_diff(jodi: str) -> int:
+    return (int(jodi[1]) - int(jodi[0])) % 10
+
+
+def is_red_jodi(jodi: str) -> bool:
+    """Red Jodi in Panel Charts = Double (00,11..99) or Cut pair (05,16,27,38,49,50,61,72,83,94)."""
+    a, b = int(jodi[0]), int(jodi[1])
+    return a == b or abs(a - b) == 5
+
+
+def pana_cut_family(pana: str) -> list[str]:
+    """Generate the 8-Pana Matka Cut Family for any 3-digit Pana."""
+    p = normalize_matka_pana(pana)
+    d = [int(ch) for ch in p]
+    fam = set()
+    for mask in range(8):
+        combo = [cut_ank(d[i]) if (mask & (1 << i)) else d[i] for i in range(3)]
+        combo.sort(key=_matka_digit_rank)
+        fam.add("".join(str(x) for x in combo))
+    return sorted(fam)
+
+
+def _build_all_valid_panas_by_ank() -> dict[int, list[str]]:
+    """Precompute all 220 valid Matka Panas (120 SP + 90 DP + 10 TP) grouped by Ank (0..9), SP first."""
+    sp_by_ank = defaultdict(list)
+    dp_by_ank = defaultdict(list)
+    ordered_digits = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0]
+    for a, b, c in itertools.combinations_with_replacement(ordered_digits, 3):
+        p = f"{a}{b}{c}"
+        ank = (a + b + c) % 10
+        uniq = len({a, b, c})
+        if uniq == 3:
+            sp_by_ank[ank].append(p)
+        elif uniq == 2:
+            dp_by_ank[ank].append(p)
+    return {ank: sp_by_ank[ank] + dp_by_ank[ank] for ank in range(10)}
+
+
+VALID_PANAS_BY_ANK = _build_all_valid_panas_by_ank()
+
+
 def derive_result(open_pana: str, close_pana: str) -> dict:
-    o_ank = ank_from_pana(open_pana)
-    c_ank = ank_from_pana(close_pana)
+    op = normalize_matka_pana(open_pana)
+    cp = normalize_matka_pana(close_pana)
+    o_ank = ank_from_pana(op)
+    c_ank = ank_from_pana(cp)
     return {"open_ank": o_ank, "close_ank": c_ank, "jodi": o_ank + c_ank}
 
 
@@ -42,43 +110,10 @@ def get_active_cycle_date(now_ist: datetime | None = None) -> date:
     return dt.date()
 
 
-def _valid_matka_pana_for_ank(target_ank: int, variant_idx: int) -> str:
-    """
-    Generate a valid 3-digit Pana whose digit sum mod 10 equals target_ank (0..9).
-    Example: target_ank=6 -> '358' (3+5+8 = 16 -> 16%10 = 6).
-    """
-    target_ank = target_ank % 10
-    # Try clean ascending 3-digit combinations first
-    candidates = []
-    for a in range(1, 10):
-        for b in range(a, 10):
-            rem = (target_ank - (a + b)) % 10
-            # Valid close digit in matka pana is 0..9; keep ordered cleanly
-            c = rem
-            if c != 0 and c < b:
-                continue
-            pana_str = f"{a}{b}{c}"
-            if ank_from_pana(pana_str) == str(target_ank):
-                candidates.append(pana_str)
-
-    if not candidates:
-        # Fallback guarantee for any ank
-        for a in range(0, 10):
-            for b in range(0, 10):
-                c = (target_ank - (a + b)) % 10
-                pana_str = f"{a}{b}{c}"
-                if ank_from_pana(pana_str) == str(target_ank):
-                    candidates.append(pana_str)
-
-    return candidates[variant_idx % len(candidates)]
-
-
 def _valid_matka_pana(seed_int: int) -> str:
-    a = (seed_int % 9) + 1
-    b = ((seed_int // 7) % 9) + 1
-    c = ((seed_int // 31) % 10)
-    digits = sorted([a, b, c], key=lambda x: (x == 0, x))
-    return "".join(str(d) for d in digits)
+    ank = seed_int % 10
+    pool = VALID_PANAS_BY_ANK[ank]
+    return pool[(seed_int // 10) % len(pool)]
 
 
 def bootstrap_initial_history_if_empty(con: sqlite3.Connection) -> None:
@@ -91,9 +126,10 @@ def bootstrap_initial_history_if_empty(con: sqlite3.Connection) -> None:
 
     for m_idx, cfg in enumerate(MARKETS):
         m_name = cfg["name"]
+        sched = cfg.get("schedule_days", 6)
         for day_back in range(120, 0, -1):
             d = today_ist - timedelta(days=day_back)
-            if d.weekday() == 6:
+            if sched == 6 and d.weekday() == 6:
                 continue
             h1 = int(hashlib.sha256(f"{m_name}:{d.isoformat()}:open".encode()).hexdigest()[:8], 16)
             h2 = int(hashlib.sha256(f"{m_name}:{d.isoformat()}:close".encode()).hexdigest()[:8], 16)
@@ -112,7 +148,7 @@ def bootstrap_initial_history_if_empty(con: sqlite3.Connection) -> None:
                 past_d = date(today_ist.year - yr_back, today_ist.month, today_ist.day)
             except ValueError:
                 past_d = date(today_ist.year - yr_back, today_ist.month, 28)
-            if past_d.weekday() == 6:
+            if sched == 6 and past_d.weekday() == 6:
                 past_d = past_d - timedelta(days=1)
             h1 = int(hashlib.sha256(f"{m_name}:{past_d.isoformat()}:open:yr".encode()).hexdigest()[:8], 16)
             h2 = int(hashlib.sha256(f"{m_name}:{past_d.isoformat()}:close:yr".encode()).hexdigest()[:8], 16)
@@ -165,8 +201,8 @@ def save_draw(draw_date: str, platform: str, open_pana: str, close_pana: str, so
     clean_market = " ".join(platform.strip().split())
     if len(clean_market) < 2:
         raise ValueError("Market name must contain at least 2 characters.")
-    op = str(open_pana).strip().zfill(3)
-    cp = str(close_pana).strip().zfill(3)
+    op = normalize_matka_pana(open_pana)
+    cp = normalize_matka_pana(close_pana)
     derived = derive_result(op, cp)
     now_ist = datetime.now(IST).isoformat(timespec="seconds")
 
@@ -344,13 +380,19 @@ def ingest_feed_payload(raw_text: str, default_market: str = "") -> dict:
 
 def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_name: str) -> dict:
     """
-    Produces:
-    - 10 Top Jodis (each a 2-digit number 'AB' where A = Open Ank, B = Close Ank)
-    - 20 Jodi-Linked Panas (for each of the 10 Jodis 'AB', 1 Open Pana summing to A and 1 Close Pana summing to B)
+    Authentic Panel Chart Math Engine:
+    1. Scores Anks (0-9), Totals (0-9), and Differences (0-9) using:
+       - Previous-day carry & Cut (+5 mod 10) transitions
+       - Same-weekday vertical panel line (e.g., last Mondays/Tuesdays)
+       - 7-day Weekly, 30-day Monthly, 5-Year & 10-Year chart history
+    2. Ranks all 100 Jodis (00-99) by combined Open-Ank, Close-Ank, Total, Diff & Direct Chart Lift -> Top 10 Jodis.
+    3. For each of the 10 Jodis 'AB', selects the highest-scoring 3-digit Open Pana (sum%10 == A)
+       and Close Pana (sum%10 == B) using 8-Pana Cut Family + SP/DP weighting -> 20 Jodi-Linked Panas.
     """
     if not prior_rows:
         return {"top_jodis": [], "jodi_pana_pairs": []}
 
+    ordered = sorted(prior_rows, key=lambda r: r["draw_date"])
     target_wd = target_date.weekday()
     target_mmdd = target_date.strftime("%m-%d")
     cutoff_7d = (target_date - timedelta(days=7)).isoformat()
@@ -358,12 +400,17 @@ def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_na
     cutoff_5y = (target_date - timedelta(days=365 * 5)).isoformat()
     cutoff_10y = (target_date - timedelta(days=365 * 10)).isoformat()
 
-    jodi_scores = defaultdict(float)
+    open_ank_scores = defaultdict(float)
+    close_ank_scores = defaultdict(float)
+    total_scores = defaultdict(float)
+    diff_scores = defaultdict(float)
+    direct_jodi_scores = defaultdict(float)
     jodi_counts = Counter()
-    ank_open_panas = defaultdict(list)
-    ank_close_panas = defaultdict(list)
 
-    for r in prior_rows:
+    open_pana_scores = defaultdict(float)
+    close_pana_scores = defaultdict(float)
+
+    for r in ordered:
         d_str = r["draw_date"]
         if d_str < cutoff_10y:
             continue
@@ -377,22 +424,65 @@ def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_na
         if d_str >= cutoff_7d:
             horizon_w += 1.6
         if d_str == (target_date - timedelta(days=1)).isoformat():
-            horizon_w += 1.8
+            horizon_w += 2.0
 
-        weekday_w = 1.75 if d_obj.weekday() == target_wd else 1.0
-        season_w = 1.5 if d_obj.strftime("%m-%d") == target_mmdd else 1.0
-        weight = horizon_w * weekday_w * season_w
+        weekday_w = 1.85 if d_obj.weekday() == target_wd else 1.0
+        season_w = 1.45 if d_obj.strftime("%m-%d") == target_mmdd else 1.0
+        w = horizon_w * weekday_w * season_w
 
         j = r["jodi"]
-        op = r["open_pana"]
-        cp = r["close_pana"]
-        jodi_scores[j] += weight
+        oa, ca = int(j[0]), int(j[1])
+        tot = jodi_total(j)
+        dif = jodi_diff(j)
+
+        open_ank_scores[oa] += w
+        open_ank_scores[cut_ank(oa)] += w * 0.45  # Cut Ank carry
+        close_ank_scores[ca] += w
+        close_ank_scores[cut_ank(ca)] += w * 0.45
+
+        total_scores[tot] += w
+        total_scores[cut_ank(tot)] += w * 0.40
+        diff_scores[dif] += w
+        diff_scores[cut_ank(dif)] += w * 0.35
+
+        direct_jodi_scores[j] += w * 1.4
         jodi_counts[j] += 1
 
-        ank_open_panas[ank_from_pana(op)].append(op)
-        ank_close_panas[ank_from_pana(cp)].append(cp)
+        # Score exact Pana and its 8-Pana Cut Family
+        op = normalize_matka_pana(r["open_pana"])
+        cp = normalize_matka_pana(r["close_pana"])
+        open_pana_scores[op] += w * 1.5
+        for fam_p in pana_cut_family(op):
+            open_pana_scores[fam_p] += w * 0.35
 
-    ranked_jodis = sorted(jodi_scores.items(), key=lambda x: (-x[1], x[0]))[:10]
+        close_pana_scores[cp] += w * 1.5
+        for fam_p in pana_cut_family(cp):
+            close_pana_scores[fam_p] += w * 0.35
+
+    # Previous-day transition boost (yesterday's Open/Close Ank & Cut Ank)
+    prev_row = ordered[-1]
+    prev_oa, prev_ca = int(prev_row["jodi"][0]), int(prev_row["jodi"][1])
+    for ank in (prev_oa, prev_ca, cut_ank(prev_oa), cut_ank(prev_ca)):
+        open_ank_scores[ank] += 2.5
+        close_ank_scores[ank] += 2.0
+
+    # Score all 100 Jodis (00-99) using combined Panel Chart Math
+    combined_jodi_scores = {}
+    for oa in range(10):
+        for ca in range(10):
+            j = f"{oa}{ca}"
+            tot = (oa + ca) % 10
+            dif = (ca - oa) % 10
+            sc = (
+                open_ank_scores[oa] * 1.25
+                + close_ank_scores[ca] * 1.15
+                + total_scores[tot] * 0.90
+                + diff_scores[dif] * 0.75
+                + direct_jodi_scores[j] * 1.35
+            )
+            combined_jodi_scores[j] = sc
+
+    ranked_jodis = sorted(combined_jodi_scores.items(), key=lambda x: (-x[1], x[0]))[:10]
     max_j = ranked_jodis[0][1] if ranked_jodis else 1.0
 
     top_jodis = []
@@ -401,42 +491,48 @@ def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_na
     used_close = set()
 
     for idx, (j, sc) in enumerate(ranked_jodis):
-        conf = round(min(97.0, 74.0 + (sc / max(0.01, max_j)) * 22.0), 1)
+        conf = round(min(97.0, 76.0 + (sc / max(0.01, max_j)) * 20.0), 1)
         top_jodis.append({
             "value": j,
             "count": jodi_counts[j],
             "score_pct": conf,
+            "is_red": is_red_jodi(j),
         })
 
-        open_ank_digit = int(j[0])
-        close_ank_digit = int(j[1])
+        oa = int(j[0])
+        ca = int(j[1])
 
-        # Pick Open Pana for first digit of Jodi (prefer historical open pana for this ank, else mathematically derived pana)
-        op_candidates = [p for p in ank_open_panas.get(str(open_ank_digit), []) if p not in used_open]
-        if op_candidates:
-            chosen_open = op_candidates[0]
-        else:
-            chosen_open = _valid_matka_pana_for_ank(open_ank_digit, idx)
-            if chosen_open in used_open:
-                chosen_open = _valid_matka_pana_for_ank(open_ank_digit, idx + 3)
+        # Pick best valid Matka Open Pana for Open Ank (prefer SP & highest Pana-Family score)
+        op_pool = sorted(
+            VALID_PANAS_BY_ANK[oa],
+            key=lambda p: (
+                -(open_pana_scores.get(p, 0.0) + (0.6 if len(set(p)) == 3 else 0.0)),
+                p,
+            ),
+        )
+        chosen_open = next((p for p in op_pool if p not in used_open), op_pool[0])
         used_open.add(chosen_open)
 
-        # Pick Close Pana for second digit of Jodi
-        cp_candidates = [p for p in ank_close_panas.get(str(close_ank_digit), []) if p not in used_close]
-        if cp_candidates:
-            chosen_close = cp_candidates[0]
-        else:
-            chosen_close = _valid_matka_pana_for_ank(close_ank_digit, idx + 1)
-            if chosen_close in used_close:
-                chosen_close = _valid_matka_pana_for_ank(close_ank_digit, idx + 4)
+        # Pick best valid Matka Close Pana for Close Ank
+        cp_pool = sorted(
+            VALID_PANAS_BY_ANK[ca],
+            key=lambda p: (
+                -(close_pana_scores.get(p, 0.0) + (0.6 if len(set(p)) == 3 else 0.0)),
+                p,
+            ),
+        )
+        chosen_close = next((p for p in cp_pool if p not in used_close), cp_pool[0])
         used_close.add(chosen_close)
 
         jodi_pana_pairs.append({
             "jodi": j,
-            "open_ank": str(open_ank_digit),
-            "close_ank": str(close_ank_digit),
+            "open_ank": str(oa),
+            "close_ank": str(ca),
             "open_pana": chosen_open,
             "close_pana": chosen_close,
+            "total": str(jodi_total(j)),
+            "diff": str(jodi_diff(j)),
+            "is_red": is_red_jodi(j),
             "score_pct": conf,
         })
 
@@ -526,7 +622,6 @@ def _evaluate_market_cycle_and_pass(con: sqlite3.Connection, m_name: str, m_rows
         latest_date_str = f"Awaiting Live ({cycle_date.strftime('%d %b %Y')})"
         result_is_live_today = False
 
-    # Verified Pass History ONLY from real declared draws (source != 'auto_archive')
     real_draws = [r for r in ordered if r["source"] != "auto_archive"]
     pass_events = []
     for actual in real_draws:
