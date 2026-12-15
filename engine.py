@@ -1,4 +1,4 @@
-"""Market-Isolated Hybrid Engine v25 — Math (Repeat + Cut Ank) + Random (RNG) Combination + Direct Live Fetch + Day-to-Night Gate."""
+"""Market-Isolated Hybrid Engine v26 — Math + Random Combination (Jodis & Panas) + All Day/Night Markets Unlocked Together."""
 import secrets
 import csv
 import hashlib
@@ -632,24 +632,7 @@ def _evaluate_market_cycle_and_pass(con: sqlite3.Connection, m_name: str, m_rows
         None,
     )
 
-    # DAY-TO-NIGHT GATE: If this is a Night market and paired Day market has NO live result yet, lock Night prediction!
-    paired_day = NIGHT_TO_DAY_PAIR.get(m_name)
-    if paired_day and not day_live_row:
-        return {
-            "night_locked_waiting_day": True,
-            "waiting_for_day_market": paired_day,
-            "predicted_result": "WAITING DAY",
-            "actual_live_result": None,
-            "latest_result": "WAITING DAY",
-            "latest_date_display": f"Waiting for {paired_day} Live Result",
-            "result_is_live_today": False,
-            "forecast_date_display": cycle_date.strftime("%d %b %Y"),
-            "newly_passed_today": False,
-            "top_jodis": [],
-            "jodi_pana_pairs": [],
-            "is_new_cycle_batch": False,
-            "pass_events": [],
-        }
+    # All Day & Night markets unlocked together at 06:00 AM IST (no waiting gate)
 
     prior_rows = [r for r in ordered if r["draw_date"] < iso_cycle]
     forecast = _get_locked_cycle_forecast(con, m_name, prior_rows, cycle_date, day_live_row=day_live_row)
