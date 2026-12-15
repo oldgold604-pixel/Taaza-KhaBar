@@ -1,4 +1,4 @@
-"""Market-Isolated RNG Engine v24 — True Random Draw Jodis + Cut-Ank Random Panas + Direct Live Fetch + Day-to-Night Gate."""
+"""Market-Isolated Hybrid Engine v25 — Math (Repeat + Cut Ank) + Random (RNG) Combination + Direct Live Fetch + Day-to-Night Gate."""
 import secrets
 import csv
 import hashlib
@@ -421,70 +421,172 @@ def ingest_feed_payload(raw_text: str, default_market: str = "") -> dict:
 
 def _compute_jodi_linked_forecast(prior_rows: list, target_date: date, market_name: str, day_live_row: dict | None = None) -> dict:
     """
-    RNG ENGINE v24:
-    1. Top 10 Jodis: Generated via true OS-level randomness (secrets.SystemRandom),
-       mimicking real independent random draws (00-99). Once generated for the 06:00 AM IST cycle,
-       they remain locked in SQLite for the entire day.
-    2. 20 Linked Panas (10 Open + 10 Close): For each random Jodi 'AB', calculates the Cut Ank
-       (+5 mod 10) and randomly picks valid 3-digit Matka Panas (strict 1..9, 0 order) from the
-       Cut-Ank & Ank Pana pool.
+    HYBRID MATH + RANDOM COMBINATION ENGINE v25:
+    1. Top 10 Jodis = 5 Math Jodis (Repeat Frequency + Multi-Horizon Recency + Previous Cut Ank)
+                    + 5 True Random Jodis (secrets.SystemRandom independent draw).
+    2. 20 Linked Panas (10 Open + 10 Close):
+       - For each Jodi 'AB', scores valid Matka Panas (1..9, 0 order) using 8-Pana Cut Family + SP/DP math,
+         then randomly picks from the top-ranked Cut-Ank / Ank Pana pool via secrets.SystemRandom.
     """
     rng = secrets.SystemRandom()
 
-    # 1. Randomly draw 10 unique Jodis (00-99)
-    all_jodis = [f"{i:02d}" for i in range(100)]
-    chosen_jodis = rng.sample(all_jodis, 10)
+    real_only = [r for r in prior_rows if r["source"] != "auto_archive"]
+    active_rows = real_only if len(real_only) >= 10 else prior_rows
+    ordered = sorted(active_rows, key=lambda r: r["draw_date"]) if active_rows else []
+
+    target_wd = target_date.weekday()
+    target_mmdd = target_date.strftime("%m-%d")
+    cutoff_7d = (target_date - timedelta(days=7)).isoformat()
+    cutoff_30d = (target_date - timedelta(days=30)).isoformat()
+    cutoff_5y = (target_date - timedelta(days=365 * 5)).isoformat()
+    cutoff_10y = (target_date - timedelta(days=365 * 10)).isoformat()
+
+    jodi_repeat_scores = defaultdict(float)
+    jodi_counts = Counter()
+    cut_open_scores = defaultdict(float)
+    cut_close_scores = defaultdict(float)
+    open_pana_scores = defaultdict(float)
+    close_pana_scores = defaultdict(float)
+
+    for r in ordered:
+        d_str = r["draw_date"]
+        if d_str < cutoff_10y:
+            continue
+        d_obj = date.fromisoformat(d_str)
+
+        horizon_w = 1.0
+        if d_str >= cutoff_5y:
+            horizon_w += 0.6
+        if d_str >= cutoff_30d:
+            horizon_w += 1.2
+        if d_str >= cutoff_7d:
+            horizon_w += 1.6
+        if d_str == (target_date - timedelta(days=1)).isoformat():
+            horizon_w += 1.8
+
+        weekday_w = 1.75 if d_obj.weekday() == target_wd else 1.0
+        season_w = 1.5 if d_obj.strftime("%m-%d") == target_mmdd else 1.0
+        weight = horizon_w * weekday_w * season_w
+
+        j = r["jodi"]
+        oa, ca = int(j[0]), int(j[1])
+
+        jodi_repeat_scores[j] += weight
+        jodi_counts[j] += 1
+
+        cut_open_scores[cut_ank(oa)] += weight
+        cut_close_scores[cut_ank(ca)] += weight
+
+        op = normalize_matka_pana(r["open_pana"])
+        cp = normalize_matka_pana(r["close_pana"])
+        open_pana_scores[op] += weight * 1.5
+        for fam_p in pana_cut_family(op):
+            open_pana_scores[fam_p] += weight * 0.35
+
+        close_pana_scores[cp] += weight * 1.5
+        for fam_p in pana_cut_family(cp):
+            close_pana_scores[fam_p] += weight * 0.35
+
+    if ordered:
+        prev_row = ordered[-1]
+        cut_open_scores[cut_ank(int(prev_row["jodi"][0]))] += 2.2
+        cut_close_scores[cut_ank(int(prev_row["jodi"][1]))] += 2.2
+
+    if day_live_row:
+        d_oa, d_ca = int(day_live_row["jodi"][0]), int(day_live_row["jodi"][1])
+        cut_open_scores[cut_ank(d_oa)] += 3.0
+        cut_close_scores[cut_ank(d_ca)] += 3.0
+        for fam_p in pana_cut_family(day_live_row["open_pana"]):
+            open_pana_scores[fam_p] += 1.2
+        for fam_p in pana_cut_family(day_live_row["close_pana"]):
+            close_pana_scores[fam_p] += 1.2
+
+    max_cut_o = max(cut_open_scores.values()) if cut_open_scores else 1.0
+    max_cut_c = max(cut_close_scores.values()) if cut_close_scores else 1.0
+    max_rep = max(jodi_repeat_scores.values()) if jodi_repeat_scores else 1.0
+
+    # --- PART 1: Top 5 Math Jodis (Repeat Frequency + Cut Ank) ---
+    math_scores = {}
+    for j, rep_sc in jodi_repeat_scores.items():
+        oa, ca = int(j[0]), int(j[1])
+        cut_bonus = (
+            (cut_open_scores[oa] / max(0.01, max_cut_o)) * 0.18
+            + (cut_close_scores[ca] / max(0.01, max_cut_c)) * 0.18
+        ) * max_rep
+        math_scores[j] = rep_sc + (jodi_counts[j] * 0.35) + cut_bonus
+
+    math_ranked = [j for j, _ in sorted(math_scores.items(), key=lambda x: (-x[1], x[0]))[:5]]
+
+    # --- PART 2: 5 True Random Jodis (Independent RNG Draw) ---
+    remaining_jodis = [f"{i:02d}" for i in range(100) if f"{i:02d}" not in math_ranked]
+    needed_random = 10 - len(math_ranked)
+    random_picked = rng.sample(remaining_jodis, needed_random)
+
+    # Interleave Math & Random (Math, Random, Math, Random...) so both are balanced from top to bottom
+    combined_jodis = []
+    for i in range(max(len(math_ranked), len(random_picked))):
+        if i < len(math_ranked):
+            combined_jodis.append((math_ranked[i], "math"))
+        if i < len(random_picked):
+            combined_jodis.append((random_picked[i], "random"))
 
     top_jodis = []
     jodi_pana_pairs = []
     used_open = set()
     used_close = set()
 
-    for idx, j in enumerate(chosen_jodis):
+    for idx, (j, mode) in enumerate(combined_jodis[:10]):
         oa = int(j[0])
         ca = int(j[1])
-        oa_cut = cut_ank(oa)
-        ca_cut = cut_ank(ca)
 
-        # Random confidence display descending slightly for UI ordering
-        conf = round(96.0 - idx * rng.uniform(0.6, 1.4), 1)
+        # Math Jodis use direct Ank; Random Jodis use Cut Ank (+5 mod 10) for Pana pool
+        target_oa = oa if mode == "math" else cut_ank(oa)
+        target_ca = ca if mode == "math" else cut_ank(ca)
+
+        conf = round(max(78.0, 96.0 - idx * rng.uniform(0.7, 1.3)), 1)
         top_jodis.append({
             "value": j,
-            "count": 1,
-            "score_pct": max(75.0, conf),
+            "count": jodi_counts[j],
+            "score_pct": conf,
             "is_red": is_red_jodi(j),
+            "source_mode": mode,
         })
 
-        # Open Pana: pick randomly from Cut-Ank derived valid Pana pool (sum%10 == oa_cut)
-        open_pool = [p for p in VALID_PANAS_BY_ANK[oa_cut] if p not in used_open]
-        if not open_pool:
-            open_pool = VALID_PANAS_BY_ANK[oa_cut]
-        chosen_open = rng.choice(open_pool)
+        # Open Pana: rank by Panel Chart Math (SP + 8-Pana Cut Family), then randomly pick from top 6
+        op_ranked = sorted(
+            VALID_PANAS_BY_ANK[target_oa],
+            key=lambda p: (-(open_pana_scores.get(p, 0.0) + (0.6 if len(set(p)) == 3 else 0.0)), p),
+        )
+        op_top_pool = [p for p in op_ranked[:8] if p not in used_open] or [p for p in op_ranked if p not in used_open] or op_ranked
+        chosen_open = rng.choice(op_top_pool[:4])
         used_open.add(chosen_open)
 
-        # Close Pana: pick randomly from Cut-Ank derived valid Pana pool (sum%10 == ca_cut)
-        close_pool = [p for p in VALID_PANAS_BY_ANK[ca_cut] if p not in used_close]
-        if not close_pool:
-            close_pool = VALID_PANAS_BY_ANK[ca_cut]
-        chosen_close = rng.choice(close_pool)
+        # Close Pana: rank by Panel Chart Math (SP + 8-Pana Cut Family), then randomly pick from top 6
+        cp_ranked = sorted(
+            VALID_PANAS_BY_ANK[target_ca],
+            key=lambda p: (-(close_pana_scores.get(p, 0.0) + (0.6 if len(set(p)) == 3 else 0.0)), p),
+        )
+        cp_top_pool = [p for p in cp_ranked[:8] if p not in used_close] or [p for p in cp_ranked if p not in used_close] or cp_ranked
+        chosen_close = rng.choice(cp_top_pool[:4])
         used_close.add(chosen_close)
 
         jodi_pana_pairs.append({
             "jodi": j,
-            "open_ank": str(oa_cut),
-            "close_ank": str(ca_cut),
+            "open_ank": str(target_oa),
+            "close_ank": str(target_ca),
             "open_pana": chosen_open,
             "close_pana": chosen_close,
             "total": str(jodi_total(j)),
             "diff": str(jodi_diff(j)),
             "is_red": is_red_jodi(j),
-            "score_pct": max(75.0, conf),
+            "score_pct": conf,
+            "source_mode": mode,
         })
 
     return {
         "top_jodis": top_jodis,
         "jodi_pana_pairs": jodi_pana_pairs,
-        "real_data_count": len(prior_rows),
+        "real_data_count": len(real_only),
     }
 
 
